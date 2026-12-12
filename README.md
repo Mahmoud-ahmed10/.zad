@@ -14,21 +14,6 @@
 - **رمضان:** عند دخول الشهر تظهر لافتة «ركن رمضان» (أهداف، ختمة، صدقة، العشر الأواخر)، وبعده شاشة العيد.
 - **الحساب والإعدادات:** إحصاءات وأوسمة خاصة بك فقط، مظهر فاتح/داكن، تعديل التاريخ الهجري ±٢ يوم، ومسح البيانات.
 
-## التشغيل
-المتطلبات: Flutter ‏3.22 أو أحدث (Dart ‏3.4+).
-
-```bash
-flutter create . --platforms=android,ios --org com.example   # يولّد مجلدات المنصات (مرة واحدة)
-flutter pub get
-flutter run
-flutter test
-```
-
-### إعداد الإشعارات (Android)
-بعد `flutter create` عدّل الملفات التالية حسب [توثيق flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications):
-1. في `android/app/build.gradle` فعّل `coreLibraryDesugaringEnabled true` وأضف `coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'`.
-2. في `AndroidManifest.xml` أضف الأذونات `POST_NOTIFICATIONS` و`RECEIVE_BOOT_COMPLETED` ومستقبلات `ScheduledNotificationReceiver` و`ScheduledNotificationBootReceiver`.
-
 ### الخطوط بدون إنترنت
 يستخدم التطبيق خطَّي Tajawal وAmiri عبر `google_fonts`، فيُحمَّلان عند أول تشغيل ثم يُخزَّنان. لتضمينهما كلياً، نزّل ملفات `.ttf` من Google Fonts وضعها في `assets/google_fonts/` (بأسماء مثل `Tajawal-Regular.ttf` و`Amiri-Bold.ttf`)، فيستخدمها الحزمة تلقائياً.
 
@@ -45,5 +30,4 @@ lib/
 ```
 
 ## ملاحظات
-- التقويم الهجري حسابي (جدولي) وقد يختلف يوماً عن الرؤية المحلية؛ استخدم «تعديل التاريخ الهجري» من الإعدادات.
-- مراجعة المحتوى الديني بواسطة مختص قبل النشر العام موصى بها.
+- التقويم الهجري حسابي (جدولي) وقد يختلف يوماً عن الرؤية المحلية؛ استخدم «تعديل التاريخ الهجري» من الإعدادات.  .
