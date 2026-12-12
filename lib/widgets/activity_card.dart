@@ -1,0 +1,215 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+
+import '../controllers/activity_controller.dart';
+import '../core/theme.dart';
+import '../core/ui_helpers.dart';
+import '../core/utils.dart';
+import '../models/activity_def.dart';
+import '../screens/quran_screen.dart';
+import 'common.dart';
+
+/// بطاقة نشاط يومي: أيقونة، عنوان، وصف، مربع إنجاز، عدّاد اختياري وشريط تقدّم.
+class ActivityCard extends StatelessWidget {
+  final ActivityDef def;
+  const ActivityCard(this.def, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final act = Get.find<ActivityController>();
+    final z = context.z;
+
+    return Obx(() {
+      final count = act.countOf(def.id);
+      final target = act.targetOf(def);
+      final done = count >= target;
+      final showCounter = def.counter;
+
+      return AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        margin: const EdgeInsets.only(bottom: 12),
+        child: ZCard(
+          borderColor: done ? AppColors.gold.withOpacity(0.7) : null,
+          color: done ? (z.dark ? const Color(0xFF16382F) : const Color(0xFFFFFBEF)) : null,
+          onTap: () => _onTap(act),
+          onLongPress: showCounter ? () => _openSheet(context, act) : null,
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  IconBubble(def.icon, active: done),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(def.title,
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w800, color: z.text)),
+                        const SizedBox(height: 2),
+                        Text(def.description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12.5, color: z.subtext, height: 1.4)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (showCounter && !done)
+                    _PlusButton(
+                      label: '+${ar(def.step)}',
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        act.add(def.id, def.step);
+                      },
+                    ),
+                  if (showCounter && !done) const SizedBox(width: 8),
+                  _CheckCircle(done: done),
+                ],
+              ),
+              if (showCounter) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(child: ZProgressBar(act.progressOf(def), color: done ? AppColors.gold : null)),
+                    const SizedBox(width: 10),
+                    Text('${ar(count)} / ${ar(target)}',
+                        style: TextStyle(
+                            fontSize: 12.5, fontWeight: FontWeight.w700, color: z.subtext)),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  void _onTap(ActivityController act) {
+    HapticFeedback.selectionClick();
+    if (def.id == 'quran') {
+      Get.to(() => const QuranScreen());
+      return;
+    }
+    if (def.counter) {
+      act.add(def.id, def.step);
+    } else {
+      act.toggle(def);
+    }
+  }
+
+  void _openSheet(BuildContext context, ActivityController act) {
+    showZSheet(context, (ctx) {
+      final z = ctx.z;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(def.title,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: z.text)),
+          const SizedBox(height: 14),
+          _SheetAction(
+            icon: Icons.edit_outlined,
+            label: 'تحديد العدد يدوياً',
+            onTap: () async {
+              Navigator.of(ctx).pop();
+              final v = await askNumber(
+                title: 'العدد المنجز اليوم',
+                initial: act.countToday(def.id),
+                max: 100000,
+              );
+              if (v != null) act.setCount(def.id, v);
+            },
+          ),
+          _SheetAction(
+            icon: Icons.remove_circle_outline,
+            label: 'إنقاص ${ar(def.step)}',
+            onTap: () {
+              Navigator.of(ctx).pop();
+              act.add(def.id, -def.step);
+            },
+          ),
+          _SheetAction(
+            icon: Icons.restart_alt_rounded,
+            label: 'تصفير عدّاد اليوم',
+            onTap: () {
+              Navigator.of(ctx).pop();
+              act.setCount(def.id, 0);
+            },
+          ),
+        ],
+      );
+    });
+  }
+}
+
+class _SheetAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _SheetAction({required this.icon, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final z = context.z;
+    return ListTile(
+      leading: Icon(icon, color: z.primary),
+      title: Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: z.text)),
+      onTap: onTap,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    );
+  }
+}
+
+class _PlusButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  const _PlusButton({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final z = context.z;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: z.primary.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(label,
+            style: TextStyle(fontWeight: FontWeight.w800, color: z.primary, fontSize: 13)),
+      ),
+    );
+  }
+}
+
+class _CheckCircle extends StatelessWidget {
+  final bool done;
+  const _CheckCircle({required this.done});
+
+  @override
+  Widget build(BuildContext context) {
+    final z = context.z;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: done ? AppColors.gold : Colors.transparent,
+        border: Border.all(color: done ? AppColors.gold : z.border, width: 2),
+      ),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+        child: done
+            ? const Icon(Icons.check_rounded, key: ValueKey('on'), color: Colors.white, size: 19)
+            : const SizedBox(key: ValueKey('off')),
+      ),
+    );
+  }
+}

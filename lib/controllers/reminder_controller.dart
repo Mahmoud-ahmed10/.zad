@@ -1,0 +1,103 @@
+import 'package:get/get.dart';
+
+import '../core/hijri.dart';
+import '../core/utils.dart';
+import '../services/notification_service.dart';
+import '../services/storage_service.dart';
+import 'app_controller.dart';
+
+class ReminderDef {
+  final String key;
+  final int id;
+  final String title;
+  final String body;
+  final String icon;
+  final String defaultTime;
+  const ReminderDef(this.key, this.id, this.title, this.body, this.icon, this.defaultTime);
+}
+
+/// إعدادات التذكيرات (تفعيل/تعطيل وتخصيص الوقت) وجدولتها محلياً.
+class ReminderController extends GetxController {
+  final StorageService st = Get.find<StorageService>();
+  final NotificationService notifier = Get.find<NotificationService>();
+  AppController get app => Get.find<AppController>();
+
+  static const List<ReminderDef> defs = [
+    ReminderDef('morning', 1, 'أذكار الصباح', 'حان وقت أذكار الصباح، حصّن يومك بذكر الله.', 'sun', '06:00'),
+    ReminderDef('evening', 2, 'أذكار المساء', 'حان وقت أذكار المساء، اختم نهارك بالذكر.', 'moon', '17:30'),
+    ReminderDef('quran', 3, 'قراءة القرآن', 'وردك من القرآن ينتظرك، ولو صفحة واحدة.', 'quran', '20:00'),
+    ReminderDef('istighfar', 4, 'الاستغفار', 'أستغفر الله وأتوب إليه. اجعل لك لحظة استغفار الآن.', 'istighfar', '13:00'),
+    ReminderDef('night', 5, 'قيام الليل', 'ركعتان في جوف الليل، سرٌّ بينك وبين ربك.', 'night', '22:30'),
+    ReminderDef('challenges', 6, 'تحدياتي الشخصية', 'لديك تحديات جارية، خطوة صغيرة اليوم تكفي.', 'trophy', '19:00'),
+    ReminderDef('qadr', 7, 'ليالي ليلة القدر', 'هذه الليلة من الليالي المرجوّة لليلة القدر، فاجتهد في الدعاء والقيام.', 'star', '20:30'),
+  ];
+
+  final enabled = <String, bool>{}.obs;
+  final times = <String, String>{}.obs;
+  final permissionAsked = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    final p = st.prefs;
+    for (final d in defs) {
+      enabled[d.key] = p.getBool('rem_${d.key}_on') ?? true;
+      times[d.key] = p.getString('rem_${d.key}_time') ?? d.defaultTime;
+    }
+    ever(app.hijriVersion, (_) => reschedule());
+    reschedule();
+  }
+
+  bool isOn(String key) => enabled[key] ?? false;
+  String timeOf(String key) => times[key] ?? '08:00';
+
+  Future<void> setEnabled(String key, bool v) async {
+    enabled[key] = v;
+    await st.prefs.setBool('rem_${key}_on', v);
+    if (v) await requestPermission();
+    await reschedule();
+  }
+
+  Future<void> setTime(String key, String time) async {
+    times[key] = time;
+    await st.prefs.setString('rem_${key}_time', time);
+    await reschedule();
+  }
+
+  Future<bool> requestPermission() async {
+    permissionAsked.value = true;
+    return notifier.requestPermission();
+  }
+
+  /// ليالي ٢١ و٢٣ و٢٥ و٢٧ و٢٩: الليلة تسبق نهار ذلك اليوم، فيُذكَّر مساء اليوم السابق.
+  List<OneShotReminder> _qadrReminders() {
+    if (!isOn('qadr')) return [];
+    final h = app.hijri.value;
+    final year = h.month > 9 ? h.year + 1 : h.year;
+    final def = defs.last;
+    final t = timeOf('qadr');
+    final (hh, mm) = parseTime(t);
+    final out = <OneShotReminder>[];
+    var i = 0;
+    for (final night in [21, 23, 25, 27, 29]) {
+      final eveningDay = HijriService.toGregorian(year, 9, night - 1);
+      out.add(OneShotReminder(
+        100 + i,
+        'ليلة ${ar(night)} من رمضان',
+        def.body,
+        DateTime(eveningDay.year, eveningDay.month, eveningDay.day, hh, mm),
+      ));
+      i++;
+    }
+    return out;
+  }
+
+  Future<void> reschedule() async {
+    final daily = <ScheduledReminder>[];
+    for (final d in defs) {
+      if (d.key == 'qadr') continue;
+      if (isOn(d.key)) daily.add(ScheduledReminder(d.id, d.title, d.body, timeOf(d.key)));
+    }
+    await notifier.rescheduleAll(daily: daily, oneShots: _qadrReminders());
+  }
+}
