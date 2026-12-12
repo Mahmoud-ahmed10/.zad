@@ -206,7 +206,26 @@ class ChallengeController extends GetxController {
     version.value++;
   }
 
+  void resetChallenge(String id) {
+    if (_states.remove(id) != null) {
+      _save();
+      version.value++;
+    }
+  }
+
+  void resetAll() {
+    _states.clear();
+    _times.clear();
+    _save();
+    version.value++;
+  }
+
   // ───────── الإحصاءات ─────────
+  bool get hasAnyProgress {
+    version.value;
+    return _states.isNotEmpty || _times.isNotEmpty;
+  }
+
   int get completedTotal {
     version.value;
     return _times.values.fold(0, (a, b) => a + b);

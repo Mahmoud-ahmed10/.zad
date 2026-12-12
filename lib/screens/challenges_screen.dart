@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/challenge_controller.dart';
 import '../core/theme.dart';
+import '../core/ui_helpers.dart';
 import '../core/utils.dart';
 import '../models/activity_def.dart';
 import '../models/challenge.dart';
@@ -44,7 +45,7 @@ class ChallengesScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Obx(() => _Summary(ctrl)),
+              child: _Summary(ctrl),
             ),
             Expanded(
               child: TabBarView(
@@ -67,17 +68,40 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final z = context.z;
-    return ZCard(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _item(z, Icons.bolt_rounded, ar(ctrl.activeCount), 'جارية'),
-          Container(width: 1, height: 30, color: z.border),
-          _item(z, Icons.emoji_events_rounded, ar(ctrl.completedTotal), 'مكتملة'),
-        ],
-      ),
-    );
+    return Obx(() => ZCard(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _item(z, Icons.bolt_rounded, ar(ctrl.activeCount), 'جارية'),
+                  Container(width: 1, height: 30, color: z.border),
+                  _item(z, Icons.emoji_events_rounded, ar(ctrl.completedTotal), 'مكتملة'),
+                ],
+              ),
+              if (ctrl.hasAnyProgress) ...[
+                const SizedBox(height: 6),
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    foregroundColor: z.subtext,
+                  ),
+                  onPressed: () async {
+                    final ok = await confirmDialog(
+                      'تصفير التحديات',
+                      'هل تريد تصفير تقدّم جميع التحديات؟',
+                      okLabel: 'تصفير',
+                    );
+                    if (ok) ctrl.resetAll();
+                  },
+                  icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                  label: const Text('تصفير التحديات'),
+                ),
+              ],
+            ],
+          ),
+        ));
   }
 
   Widget _item(ZColors z, IconData i, String v, String l) => Row(

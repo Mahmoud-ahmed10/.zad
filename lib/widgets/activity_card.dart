@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../controllers/activity_controller.dart';
+import '../controllers/quran_controller.dart';
 import '../core/theme.dart';
 import '../core/ui_helpers.dart';
 import '../core/utils.dart';
@@ -77,6 +78,15 @@ class ActivityCard extends StatelessWidget {
                     Text('${ar(count)} / ${ar(target)}',
                         style: TextStyle(
                             fontSize: 12.5, fontWeight: FontWeight.w700, color: z.subtext)),
+                    if (count > 0) ...[
+                      const SizedBox(width: 4),
+                      _ResetMiniButton(
+                        onTap: () {
+                          HapticFeedback.mediumImpact();
+                          act.setCount(def.id, 0);
+                        },
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -88,14 +98,17 @@ class ActivityCard extends StatelessWidget {
   }
 
   void _onTap(ActivityController act) {
-    HapticFeedback.selectionClick();
     if (def.id == 'quran') {
+      HapticFeedback.selectionClick();
       Get.to(() => const QuranScreen());
       return;
     }
     if (def.counter) {
+      if (act.countToday(def.id) >= act.targetOf(def)) return;
+      HapticFeedback.selectionClick();
       act.add(def.id, def.step);
     } else {
+      HapticFeedback.selectionClick();
       act.toggle(def);
     }
   }
@@ -118,7 +131,9 @@ class ActivityCard extends StatelessWidget {
               final v = await askNumber(
                 title: 'العدد المنجز اليوم',
                 initial: act.countToday(def.id),
-                max: 100000,
+                max: def.id == 'quran'
+                    ? QuranController.totalMushafPages
+                    : act.targetOf(def),
               );
               if (v != null) act.setCount(def.id, v);
             },
@@ -182,6 +197,27 @@ class _PlusButton extends StatelessWidget {
         ),
         child: Text(label,
             style: TextStyle(fontWeight: FontWeight.w800, color: z.primary, fontSize: 13)),
+      ),
+    );
+  }
+}
+
+class _ResetMiniButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _ResetMiniButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final z = context.z;
+    return Tooltip(
+      message: 'تصفير العدّاد',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Icon(Icons.restart_alt_rounded, size: 18, color: z.subtext),
+        ),
       ),
     );
   }

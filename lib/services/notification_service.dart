@@ -44,8 +44,8 @@ class NotificationService extends GetxService {
     try {
       tzdata.initializeTimeZones();
       try {
-        final name = await FlutterTimezone.getLocalTimezone();
-        tz.setLocalLocation(tz.getLocation(name));
+        final tzInfo = await FlutterTimezone.getLocalTimezone();
+        tz.setLocalLocation(tz.getLocation(tzInfo.identifier));
       } catch (e) {
         debugPrint('ZAD notifications: timezone fallback → $e');
       }

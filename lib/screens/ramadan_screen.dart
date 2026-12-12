@@ -79,7 +79,19 @@ class RamadanScreen extends StatelessWidget {
             ),
 
             // أهداف اليوم
-            const SectionTitle('أهداف اليوم في رمضان', icon: Icons.flag_rounded),
+            SectionTitle(
+              'أهداف اليوم في رمضان',
+              icon: Icons.flag_rounded,
+              actionLabel: act.todayHasProgress ? 'تصفير اليوم' : null,
+              onAction: () async {
+                final ok = await confirmDialog(
+                  'تصفير عبادات اليوم',
+                  'هل تريد تصفير جميع عدّادات اليوم؟',
+                  okLabel: 'تصفير',
+                );
+                if (ok) act.resetToday();
+              },
+            ),
             ZCard(
               child: Row(
                 children: [

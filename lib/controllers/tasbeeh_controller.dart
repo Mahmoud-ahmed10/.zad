@@ -104,6 +104,14 @@ class TasbeehController extends GetxController {
     _save();
   }
 
+  void resetStats() {
+    counts.clear();
+    rounds.value = 0;
+    totalAll.value = 0;
+    HapticFeedback.mediumImpact();
+    _save();
+  }
+
   void select(String id) {
     selectedId.value = id;
     _save();

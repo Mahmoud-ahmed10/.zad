@@ -61,6 +61,20 @@ class ActivityController extends GetxController {
         _days[k] = raw.map((key, value) => MapEntry(key as String, (value as num).toInt()));
       }
     }
+    final todayMap = _days[dateKey(app.today)];
+    if (todayMap != null) {
+      var clamped = false;
+      for (final d in defs) {
+        if (d.id == 'quran') continue;
+        final cur = todayMap[d.id];
+        final cap = d.counter ? d.target : 1;
+        if (cur != null && cap > 0 && cur > cap) {
+          todayMap[d.id] = cap;
+          clamped = true;
+        }
+      }
+      if (clamped) st.write(st.daily, dateKey(app.today), todayMap);
+    }
   }
 
   // ───────── الأنشطة ─────────
@@ -128,10 +142,15 @@ class ActivityController extends GetxController {
   }
 
   void setCount(String id, int value) {
-    final v = max(0, value);
+    var v = max(0, value);
     if (id == 'quran') {
       Get.find<QuranController>().addPages(v - countToday('quran'));
       return;
+    }
+    final def = defById(id);
+    if (def != null) {
+      final cap = targetOf(def);
+      if (cap > 0) v = min(v, cap);
     }
     writeRaw(id, v);
   }
@@ -155,6 +174,12 @@ class ActivityController extends GetxController {
   }
 
   // ───────── الإحصاءات ─────────
+  bool get todayHasProgress {
+    version.value;
+    final m = _days[dateKey(app.today)];
+    return m != null && m.values.any((v) => v > 0);
+  }
+
   int get totalToday => todayDefs.length;
   int get completedToday => todayDefs.where((a) => isDoneOn(a, app.today)).length;
   int get remainingToday => totalToday - completedToday;
@@ -210,7 +235,10 @@ class ActivityController extends GetxController {
   void updateDef(ActivityDef d, {String? title, String? description, int? target, int? step, String? icon}) {
     if (title != null && title.trim().isNotEmpty) d.title = title.trim();
     if (description != null) d.description = description.trim();
-    if (target != null && d.counter && d.id != 'quran') d.target = max(1, target);
+    if (target != null && d.counter && d.id != 'quran') {
+      d.target = max(1, target);
+      if (countToday(d.id) > d.target) writeRaw(d.id, d.target);
+    }
     if (step != null) d.step = max(1, step);
     if (icon != null) d.icon = icon;
     _saveDefs();

@@ -65,7 +65,8 @@ class ZadApp extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: Obx(() => app.onboarded.value ? const MainShell() : const OnboardingScreen()),
+      home: Obx(() =>
+          app.onboarded.value ? const MainShell() : const OnboardingScreen()),
     );
   }
 }

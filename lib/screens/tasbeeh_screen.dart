@@ -191,12 +191,31 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
 
             // الإحصاء
             ZCard(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              child: Column(
                 children: [
-                  _Stat('الدورات المكتملة', ar(t.rounds.value)),
-                  Container(width: 1, height: 34, color: z.border),
-                  _Stat('إجمالي التسبيح', ar(t.totalAll.value)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _Stat('الدورات المكتملة', ar(t.rounds.value)),
+                      Container(width: 1, height: 34, color: z.border),
+                      _Stat('إجمالي التسبيح', ar(t.totalAll.value)),
+                    ],
+                  ),
+                  if (t.rounds.value > 0 || t.totalAll.value > 0) ...[
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () async {
+                        final ok = await confirmDialog(
+                          'تصفير إحصاء التسبيح',
+                          'هل تريد تصفير الدورات وإجمالي التسبيح؟',
+                          okLabel: 'تصفير',
+                        );
+                        if (ok) t.resetStats();
+                      },
+                      icon: Icon(Icons.restart_alt_rounded, size: 18, color: z.subtext),
+                      label: Text('تصفير الإحصاء', style: TextStyle(color: z.subtext)),
+                    ),
+                  ],
                 ],
               ),
             ),

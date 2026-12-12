@@ -5,6 +5,7 @@ import '../controllers/achievement_controller.dart';
 import '../controllers/activity_controller.dart';
 import '../controllers/app_controller.dart';
 import '../core/theme.dart';
+import '../core/ui_helpers.dart';
 import '../core/utils.dart';
 import '../data/daily_content.dart';
 import '../models/activity_def.dart';
@@ -380,8 +381,33 @@ class _ProgressCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(msg, style: TextStyle(fontSize: 12.5, height: 1.5, color: z.subtext)),
                 const SizedBox(height: 8),
-                ZChip('${ar(streak)} ${streak == 1 ? 'يوم' : 'أيام'} متتالية',
-                    icon: Icons.local_fire_department_rounded),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ZChip('${ar(streak)} ${streak == 1 ? 'يوم' : 'أيام'} متتالية',
+                        icon: Icons.local_fire_department_rounded),
+                    if (act.todayHasProgress)
+                      ActionChip(
+                        avatar: Icon(Icons.restart_alt_rounded, size: 16, color: z.subtext),
+                        label: Text('تصفير اليوم',
+                            style: TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w700, color: z.subtext)),
+                        visualDensity: VisualDensity.compact,
+                        backgroundColor: z.cardAlt,
+                        side: BorderSide(color: z.border),
+                        onPressed: () async {
+                          final ok = await confirmDialog(
+                            'تصفير عبادات اليوم',
+                            'هل تريد تصفير جميع عدّادات اليوم؟',
+                            okLabel: 'تصفير',
+                          );
+                          if (ok) act.resetToday();
+                        },
+                      ),
+                  ],
+                ),
               ],
             ),
           ),

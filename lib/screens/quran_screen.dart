@@ -47,8 +47,11 @@ class QuranScreen extends StatelessWidget {
                       children: [
                         Text('${ar((q.khatmaProgress * 100).floor())}٪',
                             style: TextStyle(
-                                fontSize: 26, fontWeight: FontWeight.w900, color: z.text)),
-                        Text('من الختمة', style: TextStyle(fontSize: 12, color: z.subtext)),
+                                fontSize: 26,
+                                fontWeight: FontWeight.w900,
+                                color: z.text)),
+                        Text('من الختمة',
+                            style: TextStyle(fontSize: 12, color: z.subtext)),
                       ],
                     ),
                   ),
@@ -57,10 +60,14 @@ class QuranScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _Line(Icons.auto_stories_rounded, 'الصفحة', '${ar(page)} من ${ar(604)}'),
-                        _Line(Icons.layers_rounded, 'الأجزاء المكتملة', '${ar(juz)} من ${ar(30)}'),
-                        _Line(Icons.menu_book_rounded, 'الجزء الحالي', ar(q.currentJuz)),
-                        _Line(Icons.emoji_events_outlined, 'الختمات', ar(khatmas)),
+                        _Line(Icons.auto_stories_rounded, 'الصفحة',
+                            '${ar(page)} من ${ar(604)}'),
+                        _Line(Icons.layers_rounded, 'الأجزاء المكتملة',
+                            '${ar(juz)} من ${ar(30)}'),
+                        _Line(Icons.menu_book_rounded, 'الجزء الحالي',
+                            ar(q.currentJuz)),
+                        _Line(Icons.emoji_events_outlined, 'الختمات',
+                            ar(khatmas)),
                       ],
                     ),
                   ),
@@ -69,7 +76,12 @@ class QuranScreen extends StatelessWidget {
             ),
 
             // ───── ورد اليوم ─────
-            const SectionTitle('وردك اليوم', icon: Icons.today_rounded),
+            SectionTitle(
+              'وردك اليوم',
+              icon: Icons.today_rounded,
+              actionLabel: today > 0 ? 'تصفير اليوم' : null,
+              onAction: () => q.addPages(-today),
+            ),
             ZCard(
               child: Column(
                 children: [
@@ -81,9 +93,13 @@ class QuranScreen extends StatelessWidget {
                           children: [
                             Text('${ar(today)} صفحة',
                                 style: TextStyle(
-                                    fontSize: 24, fontWeight: FontWeight.w900, color: z.text)),
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w900,
+                                    color: z.text)),
                             Text(
-                              today >= goal ? 'ما شاء الله، أتممت وردك' : 'الهدف اليومي: ${ar(goal)} صفحة',
+                              today >= goal
+                                  ? 'ما شاء الله، أتممت وردك'
+                                  : 'الهدف اليومي: ${ar(goal)} صفحة',
                               style: TextStyle(color: z.subtext, fontSize: 13),
                             ),
                           ],
@@ -97,8 +113,8 @@ class QuranScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  ZProgressBar(goal == 0 ? 0 : (today / goal), height: 10,
-                      color: today >= goal ? AppColors.gold : null),
+                  ZProgressBar(goal == 0 ? 0 : (today / goal),
+                      height: 10, color: today >= goal ? AppColors.gold : null),
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -107,7 +123,10 @@ class QuranScreen extends StatelessWidget {
                       _PageBtn('+٥', () => q.addPages(5)),
                       _PageBtn('+١٠', () => q.addPages(10)),
                       _PageBtn('عدد', () async {
-                        final v = await askNumber(title: 'كم صفحة قرأت اليوم؟', initial: today, max: 604);
+                        final v = await askNumber(
+                            title: 'كم صفحة قرأت اليوم؟',
+                            initial: today,
+                            max: 604);
                         if (v != null) q.addPages(v - today);
                       }, subtle: true),
                     ],
@@ -130,17 +149,38 @@ class QuranScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  TextButton.icon(
-                    onPressed: () async {
-                      final v = await askNumber(
-                          title: 'كم صفحة أتممتها من المصحف؟',
-                          hint: 'من ٠ إلى ٦٠٣',
-                          initial: page,
-                          max: 603);
-                      if (v != null) q.setPosition(v);
-                    },
-                    icon: const Icon(Icons.edit_location_alt_outlined),
-                    label: const Text('تعديل موضع القراءة'),
+                  Wrap(
+                    spacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () async {
+                          final v = await askNumber(
+                              title: 'كم صفحة أتممتها من المصحف؟',
+                              hint: 'من ٠ إلى ٦٠٣',
+                              initial: page,
+                              max: 603);
+                          if (v != null) q.setPosition(v);
+                        },
+                        icon: const Icon(Icons.edit_location_alt_outlined),
+                        label: const Text('تعديل موضع القراءة'),
+                      ),
+                      if (page > 0)
+                        TextButton.icon(
+                          onPressed: () async {
+                            final ok = await confirmDialog(
+                              'تصفير موضع الختمة',
+                              'هل تريد إعادة موضع القراءة في الختمة الحالية إلى ٠؟',
+                              okLabel: 'تصفير',
+                            );
+                            if (ok) q.setPosition(0);
+                          },
+                          icon:
+                              Icon(Icons.restart_alt_rounded, color: z.subtext),
+                          label: Text('تصفير الموضع',
+                              style: TextStyle(color: z.subtext)),
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -166,7 +206,10 @@ class QuranScreen extends StatelessWidget {
             ),
 
             // ───── مخطط الختمة ─────
-            SectionTitle(app.isRamadan ? 'مخطط ختمة رمضان' : 'مخطط الختمة (استعداداً لرمضان)',
+            SectionTitle(
+                app.isRamadan
+                    ? 'مخطط ختمة رمضان'
+                    : 'مخطط الختمة (استعداداً لرمضان)',
                 icon: Icons.event_note_rounded),
             _Planner(q: q, app: app),
           ],
@@ -192,9 +235,11 @@ class _Line extends StatelessWidget {
           Icon(icon, size: 17, color: AppColors.gold),
           const SizedBox(width: 8),
           Expanded(
-              child: Text(label, style: TextStyle(fontSize: 13, color: z.subtext))),
+              child: Text(label,
+                  style: TextStyle(fontSize: 13, color: z.subtext))),
           Text(value,
-              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: z.text)),
+              style: TextStyle(
+                  fontSize: 13.5, fontWeight: FontWeight.w800, color: z.text)),
         ],
       ),
     );
@@ -205,20 +250,24 @@ class _GoalStepper extends StatelessWidget {
   final int goal;
   final VoidCallback onMinus;
   final VoidCallback onPlus;
-  const _GoalStepper({required this.goal, required this.onMinus, required this.onPlus});
+  const _GoalStepper(
+      {required this.goal, required this.onMinus, required this.onPlus});
 
   @override
   Widget build(BuildContext context) {
     final z = context.z;
     return Container(
-      decoration: BoxDecoration(color: z.cardAlt, borderRadius: BorderRadius.circular(30)),
+      decoration: BoxDecoration(
+          color: z.cardAlt, borderRadius: BorderRadius.circular(30)),
       child: Row(
         children: [
           IconButton(
               visualDensity: VisualDensity.compact,
               onPressed: onMinus,
               icon: Icon(Icons.remove_rounded, color: z.primary)),
-          Text(ar(goal), style: TextStyle(fontWeight: FontWeight.w900, color: z.text, fontSize: 16)),
+          Text(ar(goal),
+              style: TextStyle(
+                  fontWeight: FontWeight.w900, color: z.text, fontSize: 16)),
           IconButton(
               visualDensity: VisualDensity.compact,
               onPressed: onPlus,
@@ -318,7 +367,10 @@ class _Bars extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(values[i] == 0 ? '' : ar(values[i]),
-                      style: TextStyle(fontSize: 11, color: z.subtext, fontWeight: FontWeight.w700)),
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: z.subtext,
+                          fontWeight: FontWeight.w700)),
                   const SizedBox(height: 3),
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 500),
@@ -326,13 +378,17 @@ class _Bars extends StatelessWidget {
                     width: 20,
                     height: maxV == 0 ? 4 : (6 + 78 * values[i] / maxV),
                     decoration: BoxDecoration(
-                      color: values[i] >= goal ? AppColors.gold : z.primary.withOpacity(0.75),
+                      color: values[i] >= goal
+                          ? AppColors.gold
+                          : z.primary.withOpacity(0.75),
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _shortDays[addDays(app.today, -(values.length - 1 - i)).weekday - 1],
+                    _shortDays[
+                        addDays(app.today, -(values.length - 1 - i)).weekday -
+                            1],
                     style: TextStyle(fontSize: 11, color: z.subtext),
                   ),
                 ],
@@ -354,7 +410,9 @@ class _MiniStat extends StatelessWidget {
     final z = context.z;
     return Column(
       children: [
-        Text(value, style: TextStyle(fontWeight: FontWeight.w900, color: z.text, fontSize: 15)),
+        Text(value,
+            style: TextStyle(
+                fontWeight: FontWeight.w900, color: z.text, fontSize: 15)),
         const SizedBox(height: 2),
         Text(label, style: TextStyle(fontSize: 11.5, color: z.subtext)),
       ],
@@ -389,7 +447,8 @@ class _Planner extends StatelessWidget {
             children: [
               for (final k in [1, 2, 3])
                 ChoiceChip(
-                  label: Text(k == 1 ? 'ختمة' : (k == 2 ? 'ختمتان' : '${ar(k)} ختمات')),
+                  label: Text(
+                      k == 1 ? 'ختمة' : (k == 2 ? 'ختمتان' : '${ar(k)} ختمات')),
                   selected: khatmas == k,
                   onSelected: (_) => q.setPlanner(khatmas: k),
                 ),
@@ -415,7 +474,8 @@ class _Planner extends StatelessWidget {
                 label: const Text('عدد آخر'),
                 avatar: const Icon(Icons.edit_outlined, size: 16),
                 onPressed: () async {
-                  final v = await askNumber(title: 'عدد الأيام', initial: days, min: 1, max: 365);
+                  final v = await askNumber(
+                      title: 'عدد الأيام', initial: days, min: 1, max: 365);
                   if (v != null) q.setPlanner(days: v);
                 },
               ),
@@ -432,7 +492,10 @@ class _Planner extends StatelessWidget {
             child: Column(
               children: [
                 Text('وردك: ${ar(perDay)} صفحة يومياً',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: z.text)),
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: z.text)),
                 const SizedBox(height: 4),
                 Text(
                   perDay <= 5

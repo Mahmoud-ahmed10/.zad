@@ -40,6 +40,20 @@ class ChallengeCard extends StatelessWidget {
                     child: Text(c.title,
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: z.text)),
                   ),
+                  if (p.status != ChallengeStatus.notStarted)
+                    IconButton(
+                      icon: Icon(Icons.restart_alt_rounded, size: 20, color: z.subtext),
+                      tooltip: 'تصفير التحدي',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () async {
+                        final ok = await confirmDialog(
+                          'تصفير التحدي',
+                          'هل تريد إعادة ضبط "${c.title}"؟',
+                          okLabel: 'تصفير',
+                        );
+                        if (ok) ctrl.resetChallenge(c.id);
+                      },
+                    ),
                   if (c.custom)
                     PopupMenuButton<String>(
                       icon: Icon(Icons.more_vert, color: z.subtext),
