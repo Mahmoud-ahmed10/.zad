@@ -94,7 +94,7 @@ class ChallengeController extends GetxController {
 
     switch (c.type) {
       case ChallengeType.manual:
-        current = s.manualDates.length;
+        current = s.manualCount;
         break;
       case ChallengeType.activitySum:
         for (var d = start; !d.isAfter(last); d = addDays(d, 1)) {
@@ -122,8 +122,9 @@ class ChallengeController extends GetxController {
         break;
     }
 
+    // لا إتمام تلقائي: عند بلوغ العدد يصبح الزر متاحاً ويقرّر المستخدم
     if (current >= c.target) {
-      return ChallengeProgress(ChallengeStatus.completed, c.target, c.target, doneToday: doneToday);
+      return ChallengeProgress(ChallengeStatus.ready, c.target, c.target, doneToday: doneToday);
     }
     if (broken || today.isAfter(end)) {
       return ChallengeProgress(ChallengeStatus.lapsed, current, c.target, doneToday: doneToday);
@@ -131,24 +132,9 @@ class ChallengeController extends GetxController {
     return ChallengeProgress(ChallengeStatus.active, current, c.target, doneToday: doneToday);
   }
 
-  /// يثبّت إتمام التحديات ويمنح الأوسمة
+  /// الإتمام يدوي فقط (زر «أكملت التحدي» بعد بلوغ العدد المطلوب)؛ هنا نحدّث الواجهة فقط.
   void evaluate() {
-    var changed = false;
-    for (final c in _everything) {
-      final s = _states[c.id];
-      if (s == null || s.completed) continue;
-      final p = progress(c);
-      if (p.status == ChallengeStatus.completed) {
-        s.completed = true;
-        _times[c.id] = (_times[c.id] ?? 0) + 1;
-        changed = true;
-        toast('ما شاء الله! أتممت التحدي', '${c.title}\n${c.badge}');
-      }
-    }
-    if (changed) {
-      _save();
-      version.value++;
-    }
+    version.value++;
   }
 
   // ───────── الإجراءات ─────────
@@ -159,23 +145,29 @@ class ChallengeController extends GetxController {
     evaluate();
   }
 
-  /// تسجيل/إلغاء إنجاز اليوم للتحديات اليدوية
-  void toggleToday(Challenge c) {
+  /// تسجيل إنجاز: +١ في كل ضغطة حتى يبلغ عدد أيام التحدي
+  void incrementManual(Challenge c) {
     var s = _states[c.id];
     if (s == null) {
       start(c);
       s = _states[c.id]!;
     }
+    if (s.completed || s.manualCount >= c.target) return;
+    s.manualCount++;
     final k = dateKey(app.today);
-    if (s.manualDates.contains(k)) {
-      s.manualDates.remove(k);
-      if (s.completed && s.manualDates.length < c.target) s.completed = false;
-    } else {
-      s.manualDates.add(k);
-    }
+    if (!s.manualDates.contains(k)) s.manualDates.add(k);
     _save();
     version.value++;
-    evaluate();
+  }
+
+  /// تراجع عن آخر تسجيل
+  void decrementManual(Challenge c) {
+    final s = _states[c.id];
+    if (s == null || s.completed || s.manualCount <= 0) return;
+    s.manualCount--;
+    if (s.manualCount < s.manualDates.length) s.manualDates.removeLast();
+    _save();
+    version.value++;
   }
 
   void addPersonal({
@@ -206,6 +198,22 @@ class ChallengeController extends GetxController {
     version.value++;
   }
 
+  /// المستخدم يعلن إتمام التحدي بنفسه (يُحتسب مكتملاً ويُمنح الوسام)
+  void completeNow(Challenge c) {
+    final s = _states[c.id];
+    if (s == null || s.completed) return;
+    if (progress(c).status != ChallengeStatus.ready) {
+      toast('لم يكتمل بعد', 'أكمل عدد المرات المطلوب أولاً ثم اضغط «أكملت التحدي».');
+      return;
+    }
+    s.completed = true;
+    s.forced = true;
+    _times[c.id] = (_times[c.id] ?? 0) + 1;
+    _save();
+    version.value++;
+    toast('ما شاء الله! أتممت التحدي', '${c.title}\n${c.badge}');
+  }
+
   void resetChallenge(String id) {
     if (_states.remove(id) != null) {
       _save();
@@ -233,7 +241,10 @@ class ChallengeController extends GetxController {
 
   int get activeCount {
     version.value;
-    return _everything.where((c) => progress(c).status == ChallengeStatus.active).length;
+    return _everything.where((c) {
+      final st = progress(c).status;
+      return st == ChallengeStatus.active || st == ChallengeStatus.ready;
+    }).length;
   }
 
   int timesCompleted(String id) => _times[id] ?? 0;

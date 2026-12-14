@@ -7,6 +7,7 @@ import '../core/utils.dart';
 import '../services/storage_service.dart';
 import 'activity_controller.dart';
 import 'app_controller.dart';
+import 'reader_controller.dart';
 
 /// متتبع القرآن: صفحات اليوم، الجزء، الختمة، ومخطط ختمة رمضان.
 class QuranController extends GetxController {
@@ -42,6 +43,7 @@ class QuranController extends GetxController {
       plannerKhatmas.value = (raw['pk'] ?? 1) as int;
       plannerDays.value = (raw['pd'] ?? 30) as int;
     }
+    _loadCommitted();
   }
 
   void _save() {
@@ -59,19 +61,49 @@ class QuranController extends GetxController {
   int get todayPages => act.countOf('quran');
   int pagesOn(DateTime d) => act.countOn('quran', d);
 
+  /// يضيف/يحذف صفحات من ورد اليوم فقط (لا يغيّر الختمة حتى الضغط على «أتممت وردي»).
   void addPages(int n) {
     final old = act.countToday('quran');
     final newDay = max(0, old + n);
-    final delta = newDay - old;
-    if (delta == 0) return;
+    if (newDay == old) return;
+    act.writeRaw('quran', newDay);
+    final total = newDay + act.bankedOn('quran', app.today);
+    if (n > 0 && total >= dailyGoal.value && total - n < dailyGoal.value) {
+      toast('أحسنت!', 'بلغت وردك اليوم. اضغط «أتممت وردي» لإضافته إلى ختمتك.');
+    }
+  }
 
+  // ───────── إضافة الورد إلى الختمة ─────────
+  String _cDay = '';
+  int _cCount = 0;
+
+  /// الصفحات التي أُضيفت إلى الختمة اليوم
+  int get committedToday {
+    if (_cDay != app.todayKey.value) return 0;
+    return _cCount;
+  }
+
+  void _saveCommitted() {
+    st.write(st.quran, 'committed', {'day': _cDay, 'n': _cCount});
+  }
+
+  void _loadCommitted() {
+    final raw = st.read(st.quran, 'committed');
+    if (raw is Map) {
+      _cDay = (raw['day'] ?? '') as String;
+      _cCount = ((raw['n'] ?? 0) as num).toInt();
+    }
+  }
+
+  /// يحرّك موضع الختمة بمقدار delta (موجب أو سالب). يعيد true إن اكتملت ختمة.
+  bool _advance(int delta) {
     var p = currentPage.value + delta;
     var k = khatmaCount.value;
-    var completedKhatma = false;
+    var completed = false;
     while (p >= totalMushafPages) {
       p -= totalMushafPages;
       k++;
-      completedKhatma = true;
+      completed = true;
     }
     while (p < 0) {
       if (k > 0) {
@@ -85,13 +117,60 @@ class QuranController extends GetxController {
     khatmaCount.value = k;
     totalPages.value = max(0, totalPages.value + delta);
     _save();
-    act.writeRaw('quran', newDay);
+    return completed;
+  }
 
-    if (completedKhatma) {
-      toast('ما شاء الله، ختمة مباركة!', 'أتممت ختمة كاملة للقرآن الكريم. تقبّل الله منك.');
-    } else if (delta > 0 && old < dailyGoal.value && newDay >= dailyGoal.value) {
-      toast('أحسنت!', 'أتممت وردك اليوم. زادك الله نوراً.');
+  void _clearMarks() {
+    if (Get.isRegistered<QuranReaderController>()) {
+      Get.find<QuranReaderController>().clearMarkedPages();
     }
+  }
+
+  int get pendingPages => act.countToday('quran');
+
+  /// «أتممت وردي»: يضيف صفحات اليوم إلى الختمة ويصفّر عدّاد الورد
+  /// (تبقى محتسبة في الإحصاءات والتحديات).
+  void commitToday({bool silent = false}) {
+    final n = act.countToday('quran');
+    if (n <= 0) return;
+    final completed = _advance(n);
+    _cDay = app.todayKey.value;
+    _cCount = committedToday + n;
+    _saveCommitted();
+    act.bank('quran', n);
+    _clearMarks();
+    if (silent) return;
+    if (completed) {
+      toast('ما شاء الله، ختمة مباركة!', 'أتممت ختمة كاملة للقرآن الكريم. تقبّل الله منك.');
+    } else {
+      toast('تقبّل الله', 'أُضيفت ${ar(n)} صفحة إلى ختمتك.');
+    }
+  }
+
+  /// يتراجع عن كل ما أُضيف اليوم إلى الختمة (عند «تصفير اليوم»)
+  void resetCommittedToday() {
+    final n = committedToday;
+    if (n > 0) _advance(-n);
+    _cCount = 0;
+    _cDay = app.todayKey.value;
+    _saveCommitted();
+    _clearMarks();
+  }
+
+  /// بعد «أنهيت اليوم»: يبدأ يوم جديد بعدّاد فارغ دون المساس بالختمة
+  void forgetCommittedToday() {
+    _cCount = 0;
+    _cDay = app.todayKey.value;
+    _saveCommitted();
+    _clearMarks();
+  }
+
+  /// عند التراجع عن «أنهيت اليوم»: يسحب n صفحة من الختمة لتعود كلها ورداً قيد الإضافة
+  void restoreCommitted(int n) {
+    if (n > 0) _advance(-n);
+    _cCount = 0;
+    _cDay = app.todayKey.value;
+    _saveCommitted();
   }
 
   void setPosition(int page) {

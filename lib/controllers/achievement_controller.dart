@@ -61,7 +61,7 @@ class AchievementController extends GetxController {
 
   void recompute() {
     totalCompleted.value = act.totalCompletedAllTime();
-    streak.value = act.streakWhere((d) => act.doneCountOn(d) >= 1);
+    streak.value = act.closedStreak;
     consistentStreak.value = act.streakWhere((d) => act.completionOn(d) >= 0.5);
     quranStreak.value = act.streakWhere((d) => act.countOn('quran', d) > 0);
     _awardBadges();

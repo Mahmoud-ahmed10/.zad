@@ -69,8 +69,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                        width: 110, height: 110, child: CustomPaint(painter: const CrescentPainter())),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: Image.asset('assets/icon/zad_icon.png', width: 112, height: 112),
+                    ),
                     const SizedBox(height: 10),
                     const Text('زاد',
                         style: TextStyle(

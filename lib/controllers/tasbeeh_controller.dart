@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../core/ui_helpers.dart';
 import '../services/storage_service.dart';
 import 'activity_controller.dart';
+import 'app_controller.dart';
 
 class Dhikr {
   final String id;
@@ -61,6 +62,19 @@ class TasbeehController extends GetxController {
       }
     }
     if (!allDhikr.any((d) => d.id == selectedId.value)) selectedId.value = 'd0';
+
+    // يوم جديد = مسبحة جديدة (الإجمالي والدورات المكتملة تبقى محفوظة)
+    final app = Get.find<AppController>();
+    final lastDay = st.prefs.getString('tasbeehDay');
+    if (lastDay != null && lastDay != app.todayKey.value) _newDay(app.todayKey.value);
+    st.prefs.setString('tasbeehDay', app.todayKey.value);
+    ever(app.todayKey, (String k) => _newDay(k));
+  }
+
+  void _newDay(String key) {
+    counts.clear();
+    st.prefs.setString('tasbeehDay', key);
+    _save();
   }
 
   void _save() {

@@ -14,6 +14,13 @@ import '../widgets/common.dart';
 import 'customize_activities_screen.dart';
 import 'daily_content_screen.dart';
 import 'eid_screen.dart';
+import 'mushaf_screen.dart';
+import 'prayer_screen.dart';
+import 'friends_screen.dart';
+import 'duas_screen.dart';
+import '../controllers/friends_controller.dart';
+import '../controllers/prayer_controller.dart';
+import '../core/prayer_calc.dart';
 import 'ramadan_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -66,8 +73,126 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 14),
 
               // ───── تقدّم اليوم ─────
+              // ───── الصلاة القادمة ─────
+              Obx(() {
+                final pc = Get.find<PrayerController>();
+                pc.version.value;
+                final (nk, nt) = pc.next;
+                final left = nt.difference(pc.now.value);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: ZCard(
+                    onTap: () => Get.to(() => const PrayerScreen()),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.access_time_filled_rounded, color: AppColors.gold, size: 32),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('الصلاة القادمة: ${PrayerCalc.names[nk]} ${prayerTimeAr(nt)}',
+                                  style: TextStyle(
+                                      fontSize: 15.5, fontWeight: FontWeight.w900, color: z.text)),
+                              Text('بعد ${countdownAr(left)} • ${pc.city.name}',
+                                  style: TextStyle(fontSize: 12.5, color: z.subtext)),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_left_rounded, color: z.subtext),
+                      ],
+                    ),
+                  ),
+                );
+              }),
               _ProgressCard(act: act),
+              const SizedBox(height: 10),
+              _CloseDayCard(act: act),
 
+              ZCard(
+                onTap: () => Get.to(() => const MushafScreen()),
+                child: Row(
+                  children: [
+                    const IconBubble('quran'),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('المصحف الشريف',
+                              style: TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.w900, color: z.text)),
+                          Text('اقرأ القرآن من التطبيق، وتابع من حيث وقفت',
+                              style: TextStyle(fontSize: 12.5, color: z.subtext)),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_left_rounded, color: z.subtext),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+              // ───── الأدعية ─────
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: ZCard(
+                  onTap: () => Get.to(() => const DuasScreen()),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.front_hand_rounded, color: AppColors.gold, size: 32),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('الأدعية',
+                                style: TextStyle(
+                                    fontSize: 15.5, fontWeight: FontWeight.w900, color: z.text)),
+                            Text('أدعية عامة وأدعية المواقف مع المصدر',
+                                style: TextStyle(fontSize: 12.5, color: z.subtext)),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_left_rounded, color: z.subtext),
+                    ],
+                  ),
+                ),
+              ),
+              // ───── رفقاء الرحلة ─────
+              Obx(() {
+                final fc = Get.find<FriendsController>();
+                final n = fc.requests.length;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: ZCard(
+                    onTap: () => Get.to(() => const FriendsScreen()),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.groups_rounded, color: AppColors.gold, size: 32),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('رفقاء الرحلة',
+                                  style: TextStyle(
+                                      fontSize: 15.5, fontWeight: FontWeight.w900, color: z.text)),
+                              Text(
+                                  n > 0
+                                      ? 'لديك ${ar(n)} ${n == 1 ? 'طلب صداقة' : 'طلبات صداقة'}'
+                                      : (fc.friends.isEmpty
+                                          ? 'شارك تقدّمك مع صديق وشجّعوا بعضكم'
+                                          : '${ar(fc.friends.length)} من رفقائك'),
+                                  style: TextStyle(fontSize: 12.5, color: z.subtext)),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_left_rounded, color: z.subtext),
+                      ],
+                    ),
+                  ),
+                );
+              }),
               // ───── عبادات اليوم ─────
               SectionTitle(
                 'عبادات اليوم',
@@ -459,5 +584,88 @@ class _VersePreview extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+
+// ═════════════════════ إنهاء اليوم ═════════════════════
+class _CloseDayCard extends StatelessWidget {
+  final ActivityController act;
+  const _CloseDayCard({required this.act});
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final z = context.z;
+      final closed = act.isClosedToday;
+      final can = act.canCloseToday;
+      final streak = act.closedStreak;
+
+      if (closed) {
+        return ZCard(
+          child: Row(
+            children: [
+              const Icon(Icons.verified_rounded, color: AppColors.gold, size: 30),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('أنهيت يومك — ${ar(streak)} ${streak == 1 ? 'يوم' : 'أيام'} متتالية',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w900, color: z.text)),
+                    Text('تقبّل الله منك. عبادات اليوم عادت للصفر إن أردت المزيد.',
+                        style: TextStyle(fontSize: 12.5, color: z.subtext)),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: () async {
+                  final ok = await confirmDialog(
+                    'التراجع عن إنهاء اليوم',
+                    'ستعود عبادات اليوم كما كانت قبل الإنهاء، وتُسحب أيام السلسلة التي أُضيفت له.',
+                    okLabel: 'تراجع',
+                  );
+                  if (ok) act.undoCloseToday();
+                },
+                child: const Text('تراجع'),
+              ),
+            ],
+          ),
+        );
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ElevatedButton.icon(
+            onPressed: can
+                ? () async {
+                    final ok = await confirmDialog(
+                      'أنهيت اليوم',
+                      'ستُسجَّل هذا اليوم في سلسلة أيامك المتتالية، وتبدأ عبادات اليوم من الصفر. وسيُضاف ورد القرآن غير المضاف إلى ختمتك.',
+                      okLabel: 'نعم، أنهيت',
+                    );
+                    if (ok) {
+                      act.closeToday();
+                      toast('تقبّل الله', 'سُجّل يومك — ${ar(act.closedStreak)} متتالية.');
+                    }
+                  }
+                : null,
+            icon: const Icon(Icons.flag_rounded),
+            label: const Text('أنهيت اليوم'),
+          ),
+          if (!can)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'يُفعَّل الزر عند إتمام كل عبادات اليوم (${ar(act.completedToday)} من ${ar(act.totalToday)}). ${streak > 0 ? 'سلسلتك الحالية: ${ar(streak)}.' : ''}',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: z.subtext),
+              ),
+            ),
+        ],
+      );
+    });
   }
 }

@@ -188,20 +188,6 @@ class _CategoryList extends StatelessWidget {
               decoration: zInput('المدة بالأيام'),
             ),
             const SizedBox(height: 14),
-            Text('الصعوبة', style: TextStyle(fontWeight: FontWeight.w800, color: z.text)),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (var i = 1; i <= 3; i++)
-                  ChoiceChip(
-                    label: Text(const ['', 'سهل', 'متوسط', 'صعب'][i]),
-                    selected: difficulty == i,
-                    onSelected: (_) => setState(() => difficulty = i),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
             Text('الأيقونة', style: TextStyle(fontWeight: FontWeight.w800, color: z.text)),
             const SizedBox(height: 8),
             Wrap(

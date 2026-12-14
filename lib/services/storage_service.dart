@@ -17,12 +17,21 @@ class StorageService extends GetxService {
 
   Future<StorageService> init() async {
     await Hive.initFlutter();
-    daily = await Hive.openBox<String>('daily');
-    challenges = await Hive.openBox<String>('challenges');
-    quran = await Hive.openBox<String>('quran');
-    tasbeeh = await Hive.openBox<String>('tasbeeh');
-    meta = await Hive.openBox<String>('meta');
-    prefs = await SharedPreferences.getInstance();
+    // فتح الصناديق وSharedPreferences بالتوازي لتسريع الإقلاع
+    final results = await Future.wait<Object>([
+      Hive.openBox<String>('daily'),
+      Hive.openBox<String>('challenges'),
+      Hive.openBox<String>('quran'),
+      Hive.openBox<String>('tasbeeh'),
+      Hive.openBox<String>('meta'),
+      SharedPreferences.getInstance(),
+    ]);
+    daily = results[0] as Box<String>;
+    challenges = results[1] as Box<String>;
+    quran = results[2] as Box<String>;
+    tasbeeh = results[3] as Box<String>;
+    meta = results[4] as Box<String>;
+    prefs = results[5] as SharedPreferences;
     return this;
   }
 

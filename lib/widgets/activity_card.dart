@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../controllers/activity_controller.dart';
+import '../controllers/adhkar_controller.dart';
+import '../data/adhkar_data.dart';
+import '../screens/adhkar_screen.dart';
 import '../controllers/quran_controller.dart';
 import '../core/theme.dart';
 import '../core/ui_helpers.dart';
@@ -66,7 +69,25 @@ class ActivityCard extends StatelessWidget {
                       },
                     ),
                   if (showCounter && !done) const SizedBox(width: 8),
-                  _CheckCircle(done: done),
+                  _CheckCircle(
+                    done: done,
+                    // دائرة «تم اليوم»: تُتمّ العبادة بضغطة، والضغط عليها وهي مكتملة يتراجع عنها.
+                    onTap: def.id == 'quran'
+                        ? () => _onTap(act)
+                        : () {
+                            HapticFeedback.mediumImpact();
+                            final adhkar = Get.find<AdhkarController>();
+                            if (done) {
+                              act.setCount(def.id, 0);
+                              adhkar.clearFor(def.id);
+                            } else {
+                              act.setCount(def.id, target);
+                              if (def.id == 'morning') adhkar.completeAll(AdhkarKind.morning);
+                              if (def.id == 'evening') adhkar.completeAll(AdhkarKind.evening);
+                              toast('تقبّل الله منك', 'سُجّلت «${def.title}» اليوم، وتبدأ من جديد غداً بإذن الله.');
+                            }
+                          },
+                  ),
                 ],
               ),
               if (showCounter) ...[
@@ -101,6 +122,11 @@ class ActivityCard extends StatelessWidget {
     if (def.id == 'quran') {
       HapticFeedback.selectionClick();
       Get.to(() => const QuranScreen());
+      return;
+    }
+    if (def.id == 'morning' || def.id == 'evening') {
+      HapticFeedback.selectionClick();
+      Get.to(() => AdhkarScreen(def.id == 'morning' ? AdhkarKind.morning : AdhkarKind.evening));
       return;
     }
     if (def.counter) {
@@ -225,11 +251,23 @@ class _ResetMiniButton extends StatelessWidget {
 
 class _CheckCircle extends StatelessWidget {
   final bool done;
-  const _CheckCircle({required this.done});
+  final VoidCallback onTap;
+  const _CheckCircle({required this.done, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final z = context.z;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: _circle(z),
+      ),
+    );
+  }
+
+  Widget _circle(ZColors z) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       width: 30,

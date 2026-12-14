@@ -20,6 +20,9 @@ class AppController extends GetxController with WidgetsBindingObserver {
   final onboarded = false.obs;
 
   final todayKey = ''.obs;
+
+  /// يزداد كل ٣٠ ثانية (لتحديث العدّ التنازلي)
+  final tick = 0.obs;
   final hijri = const HijriDate(1445, 1, 1).obs;
 
   Timer? _timer;
@@ -40,7 +43,10 @@ class AppController extends GetxController with WidgetsBindingObserver {
     };
     refreshDate();
     WidgetsBinding.instance.addObserver(this);
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) => refreshDate());
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+      refreshDate();
+      tick.value++;
+    });
   }
 
   @override
@@ -52,7 +58,10 @@ class AppController extends GetxController with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) refreshDate();
+    if (state == AppLifecycleState.resumed) {
+      refreshDate();
+      tick.value++;
+    }
   }
 
   void refreshDate() {

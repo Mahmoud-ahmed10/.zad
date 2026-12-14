@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../core/hijri.dart';
@@ -5,6 +7,7 @@ import '../core/utils.dart';
 import '../services/notification_service.dart';
 import '../services/storage_service.dart';
 import 'app_controller.dart';
+import 'prayer_controller.dart';
 
 class ReminderDef {
   final String key;
@@ -44,8 +47,10 @@ class ReminderController extends GetxController {
       enabled[d.key] = p.getBool('rem_${d.key}_on') ?? true;
       times[d.key] = p.getString('rem_${d.key}_time') ?? d.defaultTime;
     }
-    ever(app.hijriVersion, (_) => reschedule());
-    reschedule();
+    ever(app.hijriVersion, (_) => scheduleSoon());
+    ever(app.todayKey, (_) => scheduleSoon());
+    // الجدولة بعد اكتمال تهيئة الإشعارات (تتم بعد ظهور الواجهة)
+    notifier.whenReady.then((_) => scheduleSoon());
   }
 
   bool isOn(String key) => enabled[key] ?? false;
@@ -62,6 +67,29 @@ class ReminderController extends GetxController {
     times[key] = time;
     await st.prefs.setString('rem_${key}_time', time);
     await reschedule();
+  }
+
+  final notifAllowed = true.obs;
+  final exactAllowed = true.obs;
+  final pending = 0.obs;
+
+  /// يحدّث حالة الأذونات وعدد التنبيهات المجدولة (للعرض في الإعدادات)
+  Future<void> refreshStatus() async {
+    notifAllowed.value = await notifier.notificationsEnabled();
+    exactAllowed.value = await notifier.canScheduleExact();
+    pending.value = await notifier.pendingCount();
+  }
+
+  Future<void> testNow() async {
+    await requestPermission();
+    await notifier.showTestNow();
+    await refreshStatus();
+  }
+
+  Future<void> testIn(int seconds) async {
+    await requestPermission();
+    await notifier.scheduleTest(seconds);
+    await refreshStatus();
   }
 
   Future<bool> requestPermission() async {
@@ -92,12 +120,31 @@ class ReminderController extends GetxController {
     return out;
   }
 
+  Timer? _soon;
+
+  /// جدولة مؤجّلة ومجمّعة (تتفادى تكرار العمل الثقيل أثناء الإقلاع)
+  void scheduleSoon() {
+    _soon?.cancel();
+    _soon = Timer(const Duration(milliseconds: 800), reschedule);
+  }
+
+  @override
+  void onClose() {
+    _soon?.cancel();
+    super.onClose();
+  }
+
   Future<void> reschedule() async {
+    await notifier.whenReady;
     final daily = <ScheduledReminder>[];
     for (final d in defs) {
       if (d.key == 'qadr') continue;
       if (isOn(d.key)) daily.add(ScheduledReminder(d.id, d.title, d.body, timeOf(d.key)));
     }
-    await notifier.rescheduleAll(daily: daily, oneShots: _qadrReminders());
+    await notifier.rescheduleAll(daily: daily, oneShots: [
+      ..._qadrReminders(),
+      if (Get.isRegistered<PrayerController>()) ...Get.find<PrayerController>().oneShots(),
+    ]);
+    await refreshStatus();
   }
 }

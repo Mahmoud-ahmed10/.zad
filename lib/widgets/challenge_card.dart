@@ -82,7 +82,6 @@ class ChallengeCard extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   ZChip(daysLabel(c.durationDays), icon: Icons.schedule_rounded, color: z.primary),
-                  _DifficultyChip(c.difficulty),
                   _StatusChip(p.status),
                 ],
               ),
@@ -131,35 +130,53 @@ class _Footer extends StatelessWidget {
           ),
         );
       case ChallengeStatus.active:
-        if (c.type == ChallengeType.manual) {
-          return SizedBox(
-            width: double.infinity,
-            child: p.doneToday
-                ? OutlinedButton.icon(
-                    onPressed: () => ctrl.toggleToday(c),
-                    icon: const Icon(Icons.check_circle_rounded, color: AppColors.gold),
-                    label: const Text('تم تسجيل اليوم (اضغط للتراجع)'),
-                  )
-                : ElevatedButton.icon(
-                    onPressed: () {
-                      HapticFeedback.mediumImpact();
-                      ctrl.toggleToday(c);
-                    },
-                    icon: const Icon(Icons.check_rounded),
-                    label: const Text('سجّل إنجاز اليوم'),
+      case ChallengeStatus.ready:
+        final ready = p.status == ChallengeStatus.ready;
+        return Column(children: [
+          if (c.type == ChallengeType.manual)
+            Row(
+              children: [
+                if (p.current > 0)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: OutlinedButton(
+                      onPressed: () => ctrl.decrementManual(c),
+                      style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
+                      child: const Icon(Icons.remove_rounded),
+                    ),
                   ),
-          );
-        }
-        return Row(
-          children: [
-            Icon(Icons.auto_graph_rounded, size: 18, color: z.primary),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text('يُحتسب تقدّمك تلقائياً من عباداتك اليومية',
-                  style: TextStyle(fontSize: 12.5, color: z.subtext)),
+                if (!ready)
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        HapticFeedback.mediumImpact();
+                        ctrl.incrementManual(c);
+                      },
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text('سجّلت إنجاز اليوم (${ar(p.current)} من ${ar(p.target)})'),
+                    ),
+                  )
+                else
+                  Expanded(
+                    child: Text('اكتمل العدد المطلوب، ما شاء الله!',
+                        style: TextStyle(fontWeight: FontWeight.w800, color: z.primary)),
+                  ),
+              ],
+            )
+          else
+            Row(
+              children: [
+                Icon(Icons.auto_graph_rounded, size: 18, color: z.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('يُحتسب تقدّمك تلقائياً من عباداتك اليومية',
+                      style: TextStyle(fontSize: 12.5, color: z.subtext)),
+                ),
+              ],
             ),
-          ],
-        );
+          _CompleteButton(c, ready: ready, remaining: p.target - p.current),
+        ]);
       case ChallengeStatus.completed:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -218,38 +235,43 @@ class _Footer extends StatelessWidget {
   }
 }
 
-class _DifficultyChip extends StatelessWidget {
-  final int level;
-  const _DifficultyChip(this.level);
+/// زر «أكملت التحدي»: يُنهي التحدي يدوياً بعد تأكيد.
+class _CompleteButton extends StatelessWidget {
+  final Challenge challenge;
+  final bool ready;
+  final int remaining;
+  const _CompleteButton(this.challenge, {required this.ready, required this.remaining});
 
   @override
   Widget build(BuildContext context) {
-    final z = context.z;
-    final label = const ['', 'سهل', 'متوسط', 'صعب'][level];
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: AppColors.gold.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 1; i <= 3; i++)
-            Container(
-              width: 7,
-              height: 7,
-              margin: const EdgeInsetsDirectional.only(end: 3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i <= level ? AppColors.gold : z.border,
-              ),
-            ),
-          const SizedBox(width: 3),
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.gold)),
-        ],
+    final ctrl = Get.find<ChallengeController>();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.gold,
+            side: const BorderSide(color: AppColors.gold),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          onPressed: !ready
+              ? null
+              : () async {
+            final ok = await confirmDialog(
+              'إتمام التحدي',
+              'هل أتممت «${challenge.title}» فعلاً؟ سيُسجَّل كمكتمل ويُمنح الوسام.',
+              okLabel: 'نعم، أكملته',
+            );
+            if (ok) {
+              HapticFeedback.heavyImpact();
+              ctrl.completeNow(challenge);
+            }
+          },
+          icon: const Icon(Icons.verified_rounded),
+          label: Text(ready ? 'أكملت التحدي' : 'أكملت التحدي (متبقٍ ${ar(remaining)})'),
+        ),
       ),
     );
   }
@@ -265,6 +287,8 @@ class _StatusChip extends StatelessWidget {
     switch (status) {
       case ChallengeStatus.notStarted:
         return ZChip('لم يبدأ', color: z.subtext, filled: false);
+      case ChallengeStatus.ready:
+        return const ZChip('جاهز للإتمام', icon: Icons.flag_rounded, color: AppColors.gold);
       case ChallengeStatus.active:
         return ZChip('جارٍ', icon: Icons.bolt_rounded, color: z.primary);
       case ChallengeStatus.completed:

@@ -3,10 +3,12 @@ import 'package:get/get.dart';
 
 import '../controllers/achievement_controller.dart';
 import '../controllers/activity_controller.dart';
+import '../controllers/adhkar_controller.dart';
 import '../controllers/app_controller.dart';
 import '../controllers/challenge_controller.dart';
 import '../controllers/charity_controller.dart';
 import '../controllers/quran_controller.dart';
+import '../controllers/reader_controller.dart';
 import '../controllers/reminder_controller.dart';
 import '../controllers/tasbeeh_controller.dart';
 import '../core/theme.dart';
@@ -25,6 +27,7 @@ class SettingsScreen extends StatelessWidget {
     final rem = Get.find<ReminderController>();
     final act = Get.find<ActivityController>();
     final z = context.z;
+    rem.refreshStatus();
 
     return Scaffold(
       appBar: AppBar(title: const Text('الإعدادات')),
@@ -98,6 +101,58 @@ class SettingsScreen extends StatelessWidget {
               child: Text(
                 'اضغط على أي تذكير لتغيير وقته. التذكيرات تعمل بدون إنترنت. قد يتطلب أندرويد/آيفون السماح بالإشعارات من إعدادات الجهاز.',
                 style: TextStyle(color: z.subtext, fontSize: 12, height: 1.6),
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: ZCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('حالة الإشعارات',
+                        style: TextStyle(fontWeight: FontWeight.w900, color: z.text)),
+                    const SizedBox(height: 8),
+                    _StatusRow('السماح بالإشعارات', rem.notifAllowed.value),
+                    _StatusRow('التوقيت الدقيق (المنبّهات)', rem.exactAllowed.value),
+                    Text('تنبيهات مجدولة الآن: ${ar(rem.pending.value)}',
+                        style: TextStyle(color: z.subtext, fontSize: 12.5)),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: rem.testNow,
+                          icon: const Icon(Icons.notifications_active_outlined),
+                          label: const Text('إشعار تجريبي الآن'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            rem.testIn(30);
+                            toast('تمّ', 'سيصلك تنبيه بعد ٣٠ ثانية. أغلق الشاشة لتجرّب.');
+                          },
+                          icon: const Icon(Icons.timer_outlined),
+                          label: const Text('بعد ٣٠ ثانية'),
+                        ),
+                        if (!rem.exactAllowed.value || !rem.notifAllowed.value)
+                          ElevatedButton.icon(
+                            onPressed: () async {
+                              await rem.requestPermission();
+                              await rem.reschedule();
+                            },
+                            icon: const Icon(Icons.lock_open_rounded),
+                            label: const Text('منح الأذونات'),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'لو لم تصل التنبيهات: من إعدادات الهاتف اجعل بطارية التطبيق «بدون قيود» واسمح له بالعمل في الخلفية (بعض الهواتف مثل شاومي وسامسونج وأوبو تقتل التطبيقات المغلقة).',
+                      style: TextStyle(color: z.subtext, fontSize: 12, height: 1.6),
+                    ),
+                  ],
+                ),
               ),
             ),
 
@@ -230,7 +285,9 @@ class SettingsScreen extends StatelessWidget {
     await Get.find<StorageService>().wipeAll();
 
     Get.find<ActivityController>().clearAllInMemory();
+    Get.find<AdhkarController>().clearAllInMemory();
     Get.find<QuranController>().clearAllInMemory();
+    Get.find<QuranReaderController>().clearAllInMemory();
     Get.find<TasbeehController>().clearAllInMemory();
     Get.find<ChallengeController>().clearAllInMemory();
     Get.find<CharityController>().clearAllInMemory();
@@ -249,5 +306,31 @@ class SettingsScreen extends StatelessWidget {
     await app.setThemeMode(ThemeMode.light);
     app.onboarded.value = false;
     Get.until((r) => r.isFirst);
+  }
+}
+
+class _StatusRow extends StatelessWidget {
+  final String label;
+  final bool ok;
+  const _StatusRow(this.label, this.ok);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Icon(ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+              size: 18, color: ok ? AppColors.emeraldLight : Colors.orange.shade800),
+          const SizedBox(width: 8),
+          Text(label),
+          const Spacer(),
+          Text(ok ? 'مفعّل' : 'غير مفعّل',
+              style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: ok ? AppColors.emeraldLight : Colors.orange.shade800)),
+        ],
+      ),
+    );
   }
 }

@@ -15,7 +15,8 @@ enum ChallengeType {
 
 enum ChallengeCategory { daily, weekly, special, personal }
 
-enum ChallengeStatus { notStarted, active, completed, lapsed }
+/// ready: بلغ المستخدم العدد المطلوب ويمكنه الضغط على «أكملت التحدي»
+enum ChallengeStatus { notStarted, active, ready, completed, lapsed }
 
 class Challenge {
   final String id;
@@ -79,24 +80,32 @@ class Challenge {
 class ChallengeState {
   String startedAt; // yyyy-MM-dd
   bool completed;
+  bool forced; // أكمله المستخدم بنفسه بزر «أكملت التحدي»
   List<String> manualDates;
+  int manualCount; // عدد مرات تسجيل الإنجاز (+١ في كل ضغطة)
 
   ChallengeState({
     required this.startedAt,
     this.completed = false,
+    this.forced = false,
     List<String>? manualDates,
+    this.manualCount = 0,
   }) : manualDates = manualDates ?? [];
 
   Map<String, dynamic> toJson() => {
         'startedAt': startedAt,
         'completed': completed,
+        'forced': forced,
         'manualDates': manualDates,
+        'manualCount': manualCount,
       };
 
   factory ChallengeState.fromJson(Map<String, dynamic> j) => ChallengeState(
         startedAt: j['startedAt'] as String,
         completed: (j['completed'] ?? false) as bool,
+        forced: (j['forced'] ?? false) as bool,
         manualDates: List<String>.from((j['manualDates'] ?? []) as List),
+        manualCount: ((j['manualCount'] ?? (j['manualDates'] as List?)?.length ?? 0) as num).toInt(),
       );
 }
 

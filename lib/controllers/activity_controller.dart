@@ -6,6 +6,7 @@ import '../core/hijri.dart';
 import '../core/utils.dart';
 import '../models/activity_def.dart';
 import '../services/storage_service.dart';
+import 'adhkar_controller.dart';
 import 'app_controller.dart';
 import 'quran_controller.dart';
 
@@ -19,6 +20,12 @@ class ActivityController extends GetxController {
 
   List<ActivityDef> defs = [];
   final Map<String, Map<String, int>> _days = {};
+
+  /// كميات «مُودَعة» في أيام سابقة/أُنهيت: لا تظهر في واجهة اليوم لكنها تُحتسب في الإحصاءات.
+  final Map<String, Map<String, int>> _banked = {};
+
+  /// الأيام التي ضغط فيها المستخدم «أنهيت اليوم» (مع لقطة ما أُودع لإمكان التراجع).
+  final Map<String, Map<String, int>> _closed = {};
 
   @override
   void onInit() {
@@ -50,6 +57,11 @@ class ActivityController extends GetxController {
     }
   }
 
+  void _saveBank() {
+    st.write(st.meta, 'banked', _banked);
+    st.write(st.meta, 'closed', _closed);
+  }
+
   void _saveDefs() {
     st.write(st.meta, 'activities', defs.map((e) => e.toJson()).toList());
   }
@@ -59,6 +71,16 @@ class ActivityController extends GetxController {
       final raw = st.read(st.daily, k as String);
       if (raw is Map) {
         _days[k] = raw.map((key, value) => MapEntry(key as String, (value as num).toInt()));
+      }
+    }
+    for (final entry in {'banked': _banked, 'closed': _closed}.entries) {
+      final raw = st.read(st.meta, entry.key);
+      if (raw is Map) {
+        raw.forEach((k, v) {
+          if (v is Map) {
+            entry.value[k as String] = v.map((a, b) => MapEntry(a as String, (b as num).toInt()));
+          }
+        });
       }
     }
     final todayMap = _days[dateKey(app.today)];
@@ -99,21 +121,35 @@ class ActivityController extends GetxController {
     return a.counter ? a.target : 1;
   }
 
-  int countOn(String id, DateTime d) => _days[dateKey(d)]?[id] ?? 0;
+  /// الكمية الظاهرة في واجهة ذلك اليوم (قبل الإيداع)
+  int rawOn(String id, DateTime d) => _days[dateKey(d)]?[id] ?? 0;
 
-  /// عدّاد اليوم (تفاعلي)
+  int bankedOn(String id, DateTime d) => _banked[dateKey(d)]?[id] ?? 0;
+
+  /// الكمية الفعلية ليوم ما (الظاهرة + المُودَعة): تعتمد عليها الإحصاءات والتحديات والرحلة
+  int countOn(String id, DateTime d) => rawOn(id, d) + bankedOn(id, d);
+
+  /// عدّاد اليوم الظاهر في الواجهة (تفاعلي)
   int countOf(String id) {
     version.value;
-    return countOn(id, app.today);
+    return rawOn(id, app.today);
   }
 
-  int countToday(String id) => countOn(id, app.today);
+  int countToday(String id) => rawOn(id, app.today);
 
+  /// إنجاز فعلي (للإحصاءات)
   bool isDoneOn(ActivityDef a, DateTime d) => countOn(a.id, d) >= targetOf(a);
+
+  /// إنجاز الظاهر في واجهة اليوم
+  bool isDoneRaw(ActivityDef a, DateTime d) {
+    // ورد القرآن بعد إضافته للختمة يبقى «منجزاً» اليوم رغم تصفير العدّاد
+    if (a.id == 'quran' && !_closed.containsKey(dateKey(d))) return countOn(a.id, d) >= targetOf(a);
+    return rawOn(a.id, d) >= targetOf(a);
+  }
 
   bool isDone(ActivityDef a) {
     version.value;
-    return isDoneOn(a, app.today);
+    return isDoneRaw(a, app.today);
   }
 
   double progressOf(ActivityDef a) {
@@ -158,19 +194,114 @@ class ActivityController extends GetxController {
   void add(String id, int delta) => setCount(id, countToday(id) + delta);
 
   void toggle(ActivityDef a) {
-    final done = isDoneOn(a, app.today);
+    final done = isDoneRaw(a, app.today);
     setCount(a.id, done ? 0 : targetOf(a));
   }
 
   /// إعادة ضبط تقدّم اليوم
   void resetToday() {
+    if (Get.isRegistered<AdhkarController>()) {
+      Get.find<AdhkarController>().clearFor('morning');
+      Get.find<AdhkarController>().clearFor('evening');
+    }
     final q = Get.find<QuranController>();
     final pages = countToday('quran');
     if (pages > 0) q.addPages(-pages);
+    q.resetCommittedToday();
     final k = dateKey(app.today);
     _days.remove(k);
     st.daily.delete(k);
+    _banked.remove(k);
+    _closed.remove(k);
+    _saveBank();
     touch();
+  }
+
+  // ───────── إنهاء اليوم ─────────
+  bool get isClosedToday {
+    version.value;
+    return _closed.containsKey(dateKey(app.today));
+  }
+
+  /// يمكن إنهاء اليوم عند إنجاز كل عبادات اليوم الظاهرة
+  bool get canCloseToday => !isClosedToday && totalToday > 0 && completedToday == totalToday;
+
+  /// عدد الأيام المتتالية التي أُنهيت (تنتهي اليوم أو أمس)
+  int get closedStreak {
+    version.value;
+    var d = app.today;
+    if (!_closed.containsKey(dateKey(d))) d = addDays(d, -1);
+    var s = 0;
+    while (s < 5000 && _closed.containsKey(dateKey(d))) {
+      s++;
+      d = addDays(d, -1);
+    }
+    return s;
+  }
+
+  /// «أنهيت اليوم»: يُسجَّل اليوم في السلسلة المتتالية ويُصفَّر تقدّم العبادات ليوم جديد.
+  void closeToday() {
+    if (!canCloseToday) return;
+    final q = Get.find<QuranController>();
+    q.commitToday(silent: true); // ورد القرآن غير المضاف يُضاف إلى الختمة أولاً
+    final k = dateKey(app.today);
+    final snap = Map<String, int>.from(_days[k] ?? {});
+    final bank = _banked.putIfAbsent(k, () => {});
+    snap.forEach((id, v) {
+      if (v > 0) bank[id] = (bank[id] ?? 0) + v;
+    });
+    snap['quran'] = bank['quran'] ?? 0;
+    snap['__qc'] = q.committedToday;
+    snap.removeWhere((id, v) => v <= 0);
+    _closed[k] = snap;
+    _days.remove(k);
+    st.daily.delete(k);
+    q.forgetCommittedToday();
+    if (Get.isRegistered<AdhkarController>()) {
+      Get.find<AdhkarController>().clearFor('morning');
+      Get.find<AdhkarController>().clearFor('evening');
+    }
+    _saveBank();
+    touch();
+  }
+
+  /// التراجع عن «أنهيت اليوم» (يعيد تقدّم اليوم كما كان)
+  void undoCloseToday() {
+    final k = dateKey(app.today);
+    final snap = _closed.remove(k);
+    if (snap == null) return;
+    final bank = _banked[k];
+    final raw = _days.putIfAbsent(k, () => {});
+    snap.forEach((id, v) {
+      if (id == '__qc') return;
+      if (bank != null) {
+        final left = (bank[id] ?? 0) - v;
+        if (left > 0) {
+          bank[id] = left;
+        } else {
+          bank.remove(id);
+        }
+      }
+      raw[id] = (raw[id] ?? 0) + v;
+    });
+    if (bank != null && bank.isEmpty) _banked.remove(k);
+    st.write(st.daily, k, raw);
+    Get.find<QuranController>().restoreCommitted(snap['__qc'] ?? 0);
+    // ورد القرآن: لا يُعاد تسجيله من جديد في الختمة، لذا نُعيد الصفحات ورداً معلّقاً
+    _saveBank();
+    touch();
+  }
+
+  /// إيداع كمية من عدّاد اليوم (مثل ورد القرآن بعد إضافته للختمة): تبقى في الإحصاءات.
+  void bank(String id, int amount) {
+    if (amount <= 0) return;
+    final k = dateKey(app.today);
+    final cur = rawOn(id, app.today);
+    final take = min(cur, amount);
+    final b = _banked.putIfAbsent(k, () => {});
+    b[id] = (b[id] ?? 0) + take;
+    writeRaw(id, cur - take);
+    _saveBank();
   }
 
   // ───────── الإحصاءات ─────────
@@ -181,7 +312,7 @@ class ActivityController extends GetxController {
   }
 
   int get totalToday => todayDefs.length;
-  int get completedToday => todayDefs.where((a) => isDoneOn(a, app.today)).length;
+  int get completedToday => todayDefs.where((a) => isDoneRaw(a, app.today)).length;
   int get remainingToday => totalToday - completedToday;
   double get percentToday => totalToday == 0 ? 0 : completedToday / totalToday;
 
@@ -197,7 +328,7 @@ class ActivityController extends GetxController {
   /// مجموع الأنشطة المنجزة في كل الأيام
   int totalCompletedAllTime() {
     var total = 0;
-    for (final k in _days.keys) {
+    for (final k in {..._days.keys, ..._banked.keys}) {
       total += doneCountOn(parseKey(k));
     }
     return total;
@@ -274,10 +405,12 @@ class ActivityController extends GetxController {
   }
 
   /// تفاصيل التقدّم لعرضها في الإحصاءات
-  Iterable<String> get dayKeys => _days.keys;
+  Iterable<String> get dayKeys => {..._days.keys, ..._banked.keys};
 
   void clearAllInMemory() {
     _days.clear();
+    _banked.clear();
+    _closed.clear();
     defs = ActivityDef.defaults();
     touch();
   }

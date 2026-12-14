@@ -8,6 +8,7 @@ import '../core/theme.dart';
 import '../core/ui_helpers.dart';
 import '../core/utils.dart';
 import '../widgets/common.dart';
+import 'mushaf_screen.dart';
 
 const _shortDays = ['اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
 
@@ -34,6 +35,39 @@ class QuranScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
           children: [
+            // ───── المصحف الشريف ─────
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: ZCard(
+                onTap: () => Get.to(() => const MushafScreen()),
+                gradient: const LinearGradient(
+                  colors: [AppColors.darkGreen, AppColors.emerald],
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                ),
+                borderColor: Colors.transparent,
+                child: Row(
+                  children: [
+                    const Icon(Icons.menu_book_rounded, color: AppColors.gold, size: 34),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('المصحف الشريف',
+                              style: TextStyle(
+                                  color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+                          SizedBox(height: 2),
+                          Text('اقرأ القرآن كاملاً وسجّل قراءتك في وردك',
+                              style: TextStyle(color: AppColors.goldSoft, fontSize: 12.5)),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_left_rounded, color: Colors.white),
+                  ],
+                ),
+              ),
+            ),
             // ───── التقدّم الكلي ─────
             ZCard(
               child: Row(
@@ -131,6 +165,22 @@ class QuranScreen extends StatelessWidget {
                       }, subtle: true),
                     ],
                   ),
+                  if (today > 0) ...[
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: q.commitToday,
+                        icon: const Icon(Icons.playlist_add_check_rounded),
+                        label: Text('أتممت وردي — أضف ${ar(today)} إلى الختمة'),
+                      ),
+                    ),
+                  ],
+                  if (q.committedToday > 0) ...[
+                    const SizedBox(height: 10),
+                    Text('أُضيف اليوم إلى ختمتك: ${ar(q.committedToday)} صفحة',
+                        style: TextStyle(color: z.subtext, fontSize: 12.5)),
+                  ],
                 ],
               ),
             ),
