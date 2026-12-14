@@ -1,0 +1,829 @@
+From 7c34a68f2d821e6725cdf582dfd92caf8db346fe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 21:47:25 +0200
+Subject: [PATCH] Tappable done-today circle with undo, daily tasbeeh reset,
+ exact-time notifications with test tools
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01CYHwAiUJMbJdfAMMdyBBzm
+---
+ .gitignore                                    |   4 +
+ .../.kotlin/errors/errors-1797090073816.log   | 200 ------------------
+ .../.kotlin/errors/errors-1797094846366.log   | 200 ------------------
+ android/app/src/main/AndroidManifest.xml      |   2 +
+ lib/controllers/reminder_controller.dart      |  24 +++
+ lib/controllers/tasbeeh_controller.dart       |  14 ++
+ lib/screens/settings_screen.dart              |  79 +++++++
+ lib/services/notification_service.dart        |  84 +++++++-
+ lib/widgets/activity_card.dart                |  30 ++-
+ 9 files changed, 229 insertions(+), 408 deletions(-)
+ delete mode 100644 android/.kotlin/errors/errors-1797090073816.log
+ delete mode 100644 android/.kotlin/errors/errors-1797094846366.log
+
+diff --git a/.gitignore b/.gitignore
+index 7d73e38..315062e 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -24,3 +24,7 @@ ios/Pods/
+ ios/.symlinks/
+ ios/Flutter/Flutter.framework
+ ios/Flutter/Flutter.podspec
++
++# Kotlin daemon logs
++android/.kotlin/
++.kotlin/
+diff --git a/android/.kotlin/errors/errors-1797090073816.log b/android/.kotlin/errors/errors-1797090073816.log
+deleted file mode 100644
+index 483964f..0000000
+--- a/android/.kotlin/errors/errors-1797090073816.log
++++ /dev/null
+@@ -1,200 +0,0 @@
+-kotlin version: 2.1.0
+-error message: Daemon compilation failed: null
+-java.lang.Exception
+-	at org.jetbrains.kotlin.daemon.common.CompileService$CallResult$Error.get(CompileService.kt:69)
+-	at org.jetbrains.kotlin.daemon.common.CompileService$CallResult$Error.get(CompileService.kt:65)
+-	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.compileWithDaemon(GradleKotlinCompilerWork.kt:240)
+-	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.compileWithDaemonOrFallbackImpl(GradleKotlinCompilerWork.kt:159)
+-	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.run(GradleKotlinCompilerWork.kt:111)
+-	at org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction.execute(GradleCompilerRunnerWithWorkers.kt:76)
+-	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
+-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
+-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
+-	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
+-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
+-	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+-	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+-	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
+-	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:194)
+-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:127)
+-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:169)
+-	at org.gradle.internal.Factories$1.create(Factories.java:31)
+-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
+-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
+-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
+-	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+-	at java.base/java.lang.Thread.run(Thread.java:840)
+-Caused by: java.lang.AssertionError: java.lang.Exception: Could not close incremental caches in D:\zad\build\shared_preferences_android\kotlin\compileDebugKotlin\cacheable\caches-jvm\jvm\kotlin: class-fq-name-to-source.tab, source-to-classes.tab, internal-name-to-source.tab
+-	at org.jetbrains.kotlin.com.google.common.io.Closer.close(Closer.java:236)
+-	at org.jetbrains.kotlin.incremental.IncrementalCachesManager.close(IncrementalCachesManager.kt:55)
+-	at kotlin.io.CloseableKt.closeFinally(Closeable.kt:56)
+-	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compileNonIncrementally(IncrementalCompilerRunner.kt:293)
+-	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compile(IncrementalCompilerRunner.kt:129)
+-	at org.jetbrains.kotlin.daemon.CompileServiceImplBase.execIncrementalCompiler(CompileServiceImpl.kt:674)
+-	at org.jetbrains.kotlin.daemon.CompileServiceImplBase.access$execIncrementalCompiler(CompileServiceImpl.kt:91)
+-	at org.jetbrains.kotlin.daemon.CompileServiceImpl.compile(CompileServiceImpl.kt:1659)
+-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+-	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+-	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+-	at java.rmi/sun.rmi.server.UnicastServerRef.dispatch(UnicastServerRef.java:360)
+-	at java.rmi/sun.rmi.transport.Transport$1.run(Transport.java:200)
+-	at java.rmi/sun.rmi.transport.Transport$1.run(Transport.java:197)
+-	at java.base/java.security.AccessController.doPrivileged(AccessController.java:712)
+-	at java.rmi/sun.rmi.transport.Transport.serviceCall(Transport.java:196)
+-	at java.rmi/sun.rmi.transport.tcp.TCPTransport.handleMessages(TCPTransport.java:587)
+-	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.run0(TCPTransport.java:828)
+-	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.lambda$run$0(TCPTransport.java:705)
+-	at java.base/java.security.AccessController.doPrivileged(AccessController.java:399)
+-	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.run(TCPTransport.java:704)
+-	... 3 more
+-Caused by: java.lang.Exception: Could not close incremental caches in D:\zad\build\shared_preferences_android\kotlin\compileDebugKotlin\cacheable\caches-jvm\jvm\kotlin: class-fq-name-to-source.tab, source-to-classes.tab, internal-name-to-source.tab
+-	at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:95)
+-	at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.close(BasicMapsOwner.kt:53)
+-	at org.jetbrains.kotlin.com.google.common.io.Closer.close(Closer.java:223)
+-	... 24 more
+-	Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_android-2.4.13\android\src\main\kotlin\io\flutter\plugins\sharedpreferences\MessagesAsync.g.kt and D:\zad\android.
+-		at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-		at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-		at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.save(FileToPathConverter.kt:33)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.save(FileToPathConverter.kt:30)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:443)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-		at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-		at org.jetbrains.kotlin.incremental.storage.PersistentStorageWrapper.close(PersistentStorage.kt:124)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-		... 26 more
+-	Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_android-2.4.13\android\src\main\kotlin\io\flutter\plugins\sharedpreferences\MessagesAsync.g.kt and D:\zad\android.
+-		at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-		at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-		at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:50)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:30)
+-		at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.hashKey(LinkedCustomHashMap.java:109)
+-		at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.remove(LinkedCustomHashMap.java:153)
+-		at org.jetbrains.kotlin.com.intellij.util.containers.SLRUMap.remove(SLRUMap.java:89)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.flushAppendCache(PersistentMapImpl.java:999)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:451)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-		at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-		at org.jetbrains.kotlin.incremental.storage.AppendableInMemoryStorage.applyChanges(InMemoryStorage.kt:179)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-		at org.jetbrains.kotlin.incremental.storage.AppendableSetBasicMap.close(BasicMap.kt:157)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-		... 26 more
+-	Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_android-2.4.13\android\src\main\kotlin\io\flutter\plugins\sharedpreferences\MessagesAsync.g.kt and D:\zad\android.
+-		at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-		at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-		at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.save(FileToPathConverter.kt:33)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.save(FileToPathConverter.kt:30)
+-		at org.jetbrains.kotlin.incremental.storage.AppendableCollectionExternalizer.save(LazyStorage.kt:151)
+-		at org.jetbrains.kotlin.incremental.storage.AppendableCollectionExternalizer.save(LazyStorage.kt:142)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:443)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-		at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-		at org.jetbrains.kotlin.incremental.storage.AppendableInMemoryStorage.applyChanges(InMemoryStorage.kt:179)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-		at org.jetbrains.kotlin.incremental.storage.PersistentStorageWrapper.close(PersistentStorage.kt:124)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-		... 26 more
+-	Suppressed: java.lang.Exception: Could not close incremental caches in D:\zad\build\shared_preferences_android\kotlin\compileDebugKotlin\cacheable\caches-jvm\lookups: id-to-file.tab, file-to-id.tab
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:95)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.close(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.LookupStorage.close(LookupStorage.kt:155)
+-		... 25 more
+-		Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_android-2.4.13\android\src\main\kotlin\io\flutter\plugins\sharedpreferences\MessagesAsync.g.kt and D:\zad\android.
+-			at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-			at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-			at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-			at org.jetbrains.kotlin.incremental.storage.LegacyFileExternalizer.save(IdToFileMap.kt:51)
+-			at org.jetbrains.kotlin.incremental.storage.LegacyFileExternalizer.save(IdToFileMap.kt:48)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:443)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-			at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-			at org.jetbrains.kotlin.incremental.storage.PersistentStorageWrapper.close(PersistentStorage.kt:124)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-			... 27 more
+-		Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_android-2.4.13\android\src\main\kotlin\io\flutter\plugins\sharedpreferences\MessagesAsync.g.kt and D:\zad\android.
+-			at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-			at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-			at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-			at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:50)
+-			at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:30)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.hashKey(LinkedCustomHashMap.java:109)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.remove(LinkedCustomHashMap.java:153)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.SLRUMap.remove(SLRUMap.java:89)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.flushAppendCache(PersistentMapImpl.java:999)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:451)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-			at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-			at org.jetbrains.kotlin.incremental.storage.PersistentStorageWrapper.close(PersistentStorage.kt:124)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-			... 27 more
+-	Suppressed: java.lang.Exception: Could not close incremental caches in D:\zad\build\shared_preferences_android\kotlin\compileDebugKotlin\cacheable\caches-jvm\inputs: source-to-output.tab
+-		... 27 more
+-		Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_android-2.4.13\android\src\main\kotlin\io\flutter\plugins\sharedpreferences\MessagesAsync.g.kt and D:\zad\android.
+-			at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-			at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-			at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-			at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:50)
+-			at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:30)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.hashKey(LinkedCustomHashMap.java:109)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.remove(LinkedCustomHashMap.java:153)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.SLRUMap.remove(SLRUMap.java:89)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.flushAppendCache(PersistentMapImpl.java:999)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:451)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-			at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-			at org.jetbrains.kotlin.incremental.storage.AppendableInMemoryStorage.applyChanges(InMemoryStorage.kt:179)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-			at org.jetbrains.kotlin.incremental.storage.AppendableSetBasicMap.close(BasicMap.kt:157)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-			... 26 more
+-
+-
+diff --git a/android/.kotlin/errors/errors-1797094846366.log b/android/.kotlin/errors/errors-1797094846366.log
+deleted file mode 100644
+index 5b27467..0000000
+--- a/android/.kotlin/errors/errors-1797094846366.log
++++ /dev/null
+@@ -1,200 +0,0 @@
+-kotlin version: 2.1.0
+-error message: Daemon compilation failed: null
+-java.lang.Exception
+-	at org.jetbrains.kotlin.daemon.common.CompileService$CallResult$Error.get(CompileService.kt:69)
+-	at org.jetbrains.kotlin.daemon.common.CompileService$CallResult$Error.get(CompileService.kt:65)
+-	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.compileWithDaemon(GradleKotlinCompilerWork.kt:240)
+-	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.compileWithDaemonOrFallbackImpl(GradleKotlinCompilerWork.kt:159)
+-	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.run(GradleKotlinCompilerWork.kt:111)
+-	at org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction.execute(GradleCompilerRunnerWithWorkers.kt:76)
+-	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
+-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
+-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
+-	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
+-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
+-	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+-	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+-	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
+-	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:194)
+-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:127)
+-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:169)
+-	at org.gradle.internal.Factories$1.create(Factories.java:31)
+-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
+-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
+-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
+-	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+-	at java.base/java.lang.Thread.run(Thread.java:840)
+-Caused by: java.lang.AssertionError: java.lang.Exception: Could not close incremental caches in D:\zad\build\flutter_timezone\kotlin\compileDebugKotlin\cacheable\caches-jvm\jvm\kotlin: class-fq-name-to-source.tab, source-to-classes.tab, internal-name-to-source.tab
+-	at org.jetbrains.kotlin.com.google.common.io.Closer.close(Closer.java:236)
+-	at org.jetbrains.kotlin.incremental.IncrementalCachesManager.close(IncrementalCachesManager.kt:55)
+-	at kotlin.io.CloseableKt.closeFinally(Closeable.kt:56)
+-	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compileNonIncrementally(IncrementalCompilerRunner.kt:293)
+-	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compile(IncrementalCompilerRunner.kt:129)
+-	at org.jetbrains.kotlin.daemon.CompileServiceImplBase.execIncrementalCompiler(CompileServiceImpl.kt:674)
+-	at org.jetbrains.kotlin.daemon.CompileServiceImplBase.access$execIncrementalCompiler(CompileServiceImpl.kt:91)
+-	at org.jetbrains.kotlin.daemon.CompileServiceImpl.compile(CompileServiceImpl.kt:1659)
+-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+-	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+-	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+-	at java.rmi/sun.rmi.server.UnicastServerRef.dispatch(UnicastServerRef.java:360)
+-	at java.rmi/sun.rmi.transport.Transport$1.run(Transport.java:200)
+-	at java.rmi/sun.rmi.transport.Transport$1.run(Transport.java:197)
+-	at java.base/java.security.AccessController.doPrivileged(AccessController.java:712)
+-	at java.rmi/sun.rmi.transport.Transport.serviceCall(Transport.java:196)
+-	at java.rmi/sun.rmi.transport.tcp.TCPTransport.handleMessages(TCPTransport.java:587)
+-	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.run0(TCPTransport.java:828)
+-	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.lambda$run$0(TCPTransport.java:705)
+-	at java.base/java.security.AccessController.doPrivileged(AccessController.java:399)
+-	at java.rmi/sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.run(TCPTransport.java:704)
+-	... 3 more
+-Caused by: java.lang.Exception: Could not close incremental caches in D:\zad\build\flutter_timezone\kotlin\compileDebugKotlin\cacheable\caches-jvm\jvm\kotlin: class-fq-name-to-source.tab, source-to-classes.tab, internal-name-to-source.tab
+-	at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:95)
+-	at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.close(BasicMapsOwner.kt:53)
+-	at org.jetbrains.kotlin.com.google.common.io.Closer.close(Closer.java:223)
+-	... 24 more
+-	Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_timezone-5.1.1\android\src\main\kotlin\net\wolverinebeach\flutter_timezone\FlutterTimezonePlugin.kt and D:\zad\android.
+-		at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-		at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-		at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.save(FileToPathConverter.kt:33)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.save(FileToPathConverter.kt:30)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:443)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-		at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-		at org.jetbrains.kotlin.incremental.storage.PersistentStorageWrapper.close(PersistentStorage.kt:124)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-		... 26 more
+-	Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_timezone-5.1.1\android\src\main\kotlin\net\wolverinebeach\flutter_timezone\FlutterTimezonePlugin.kt and D:\zad\android.
+-		at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-		at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-		at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:50)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:30)
+-		at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.hashKey(LinkedCustomHashMap.java:109)
+-		at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.remove(LinkedCustomHashMap.java:153)
+-		at org.jetbrains.kotlin.com.intellij.util.containers.SLRUMap.remove(SLRUMap.java:89)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.flushAppendCache(PersistentMapImpl.java:999)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:451)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-		at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-		at org.jetbrains.kotlin.incremental.storage.AppendableInMemoryStorage.applyChanges(InMemoryStorage.kt:179)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-		at org.jetbrains.kotlin.incremental.storage.AppendableSetBasicMap.close(BasicMap.kt:157)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-		... 26 more
+-	Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_timezone-5.1.1\android\src\main\kotlin\net\wolverinebeach\flutter_timezone\FlutterTimezonePlugin.kt and D:\zad\android.
+-		at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-		at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-		at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.save(FileToPathConverter.kt:33)
+-		at org.jetbrains.kotlin.incremental.storage.FileDescriptor.save(FileToPathConverter.kt:30)
+-		at org.jetbrains.kotlin.incremental.storage.AppendableCollectionExternalizer.save(LazyStorage.kt:151)
+-		at org.jetbrains.kotlin.incremental.storage.AppendableCollectionExternalizer.save(LazyStorage.kt:142)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:443)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-		at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-		at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-		at org.jetbrains.kotlin.incremental.storage.AppendableInMemoryStorage.applyChanges(InMemoryStorage.kt:179)
+-		at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-		at org.jetbrains.kotlin.incremental.storage.PersistentStorageWrapper.close(PersistentStorage.kt:124)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-		... 26 more
+-	Suppressed: java.lang.Exception: Could not close incremental caches in D:\zad\build\flutter_timezone\kotlin\compileDebugKotlin\cacheable\caches-jvm\lookups: id-to-file.tab, file-to-id.tab
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:95)
+-		at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.close(BasicMapsOwner.kt:53)
+-		at org.jetbrains.kotlin.incremental.LookupStorage.close(LookupStorage.kt:155)
+-		... 25 more
+-		Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_timezone-5.1.1\android\src\main\kotlin\net\wolverinebeach\flutter_timezone\FlutterTimezonePlugin.kt and D:\zad\android.
+-			at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-			at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-			at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-			at org.jetbrains.kotlin.incremental.storage.LegacyFileExternalizer.save(IdToFileMap.kt:51)
+-			at org.jetbrains.kotlin.incremental.storage.LegacyFileExternalizer.save(IdToFileMap.kt:48)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:443)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-			at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-			at org.jetbrains.kotlin.incremental.storage.PersistentStorageWrapper.close(PersistentStorage.kt:124)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-			... 27 more
+-		Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_timezone-5.1.1\android\src\main\kotlin\net\wolverinebeach\flutter_timezone\FlutterTimezonePlugin.kt and D:\zad\android.
+-			at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-			at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-			at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-			at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:50)
+-			at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:30)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.hashKey(LinkedCustomHashMap.java:109)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.remove(LinkedCustomHashMap.java:153)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.SLRUMap.remove(SLRUMap.java:89)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.flushAppendCache(PersistentMapImpl.java:999)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:451)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-			at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-			at org.jetbrains.kotlin.incremental.storage.PersistentStorageWrapper.close(PersistentStorage.kt:124)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-			... 27 more
+-	Suppressed: java.lang.Exception: Could not close incremental caches in D:\zad\build\flutter_timezone\kotlin\compileDebugKotlin\cacheable\caches-jvm\inputs: source-to-output.tab
+-		... 27 more
+-		Suppressed: java.lang.IllegalArgumentException: this and base files have different roots: C:\Users\LOQ\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_timezone-5.1.1\android\src\main\kotlin\net\wolverinebeach\flutter_timezone\FlutterTimezonePlugin.kt and D:\zad\android.
+-			at kotlin.io.FilesKt__UtilsKt.toRelativeString(Utils.kt:117)
+-			at kotlin.io.FilesKt__UtilsKt.relativeTo(Utils.kt:128)
+-			at org.jetbrains.kotlin.incremental.storage.RelocatableFileToPathConverter.toPath(RelocatableFileToPathConverter.kt:24)
+-			at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:50)
+-			at org.jetbrains.kotlin.incremental.storage.FileDescriptor.getHashCode(FileToPathConverter.kt:30)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.hashKey(LinkedCustomHashMap.java:109)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.LinkedCustomHashMap.remove(LinkedCustomHashMap.java:153)
+-			at org.jetbrains.kotlin.com.intellij.util.containers.SLRUMap.remove(SLRUMap.java:89)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.flushAppendCache(PersistentMapImpl.java:999)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.doPut(PersistentMapImpl.java:451)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentMapImpl.put(PersistentMapImpl.java:422)
+-			at org.jetbrains.kotlin.com.intellij.util.io.PersistentHashMap.put(PersistentHashMap.java:105)
+-			at org.jetbrains.kotlin.incremental.storage.LazyStorage.set(LazyStorage.kt:80)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.applyChanges(InMemoryStorage.kt:108)
+-			at org.jetbrains.kotlin.incremental.storage.AppendableInMemoryStorage.applyChanges(InMemoryStorage.kt:179)
+-			at org.jetbrains.kotlin.incremental.storage.InMemoryStorage.close(InMemoryStorage.kt:136)
+-			at org.jetbrains.kotlin.incremental.storage.AppendableSetBasicMap.close(BasicMap.kt:157)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner$close$1.invoke(BasicMapsOwner.kt:53)
+-			at org.jetbrains.kotlin.incremental.storage.BasicMapsOwner.forEachMapSafe(BasicMapsOwner.kt:87)
+-			... 26 more
+-
+-
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index f782b14..766a171 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -3,6 +3,8 @@
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+     <uses-permission android:name="android.permission.VIBRATE"/>
++    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
++    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+ 
+     <application
+         android:label="zad"
+diff --git a/lib/controllers/reminder_controller.dart b/lib/controllers/reminder_controller.dart
+index 558021c..a66028c 100644
+--- a/lib/controllers/reminder_controller.dart
++++ b/lib/controllers/reminder_controller.dart
+@@ -64,6 +64,29 @@ class ReminderController extends GetxController {
+     await reschedule();
+   }
+ 
++  final notifAllowed = true.obs;
++  final exactAllowed = true.obs;
++  final pending = 0.obs;
++
++  /// يحدّث حالة الأذونات وعدد التنبيهات المجدولة (للعرض في الإعدادات)
++  Future<void> refreshStatus() async {
++    notifAllowed.value = await notifier.notificationsEnabled();
++    exactAllowed.value = await notifier.canScheduleExact();
++    pending.value = await notifier.pendingCount();
++  }
++
++  Future<void> testNow() async {
++    await requestPermission();
++    await notifier.showTestNow();
++    await refreshStatus();
++  }
++
++  Future<void> testIn(int seconds) async {
++    await requestPermission();
++    await notifier.scheduleTest(seconds);
++    await refreshStatus();
++  }
++
+   Future<bool> requestPermission() async {
+     permissionAsked.value = true;
+     return notifier.requestPermission();
+@@ -99,5 +122,6 @@ class ReminderController extends GetxController {
+       if (isOn(d.key)) daily.add(ScheduledReminder(d.id, d.title, d.body, timeOf(d.key)));
+     }
+     await notifier.rescheduleAll(daily: daily, oneShots: _qadrReminders());
++    await refreshStatus();
+   }
+ }
+diff --git a/lib/controllers/tasbeeh_controller.dart b/lib/controllers/tasbeeh_controller.dart
+index 6224a02..49a90c1 100644
+--- a/lib/controllers/tasbeeh_controller.dart
++++ b/lib/controllers/tasbeeh_controller.dart
+@@ -4,6 +4,7 @@ import 'package:get/get.dart';
+ import '../core/ui_helpers.dart';
+ import '../services/storage_service.dart';
+ import 'activity_controller.dart';
++import 'app_controller.dart';
+ 
+ class Dhikr {
+   final String id;
+@@ -61,6 +62,19 @@ class TasbeehController extends GetxController {
+       }
+     }
+     if (!allDhikr.any((d) => d.id == selectedId.value)) selectedId.value = 'd0';
++
++    // يوم جديد = مسبحة جديدة (الإجمالي والدورات المكتملة تبقى محفوظة)
++    final app = Get.find<AppController>();
++    final lastDay = st.prefs.getString('tasbeehDay');
++    if (lastDay != null && lastDay != app.todayKey.value) _newDay(app.todayKey.value);
++    st.prefs.setString('tasbeehDay', app.todayKey.value);
++    ever(app.todayKey, (String k) => _newDay(k));
++  }
++
++  void _newDay(String key) {
++    counts.clear();
++    st.prefs.setString('tasbeehDay', key);
++    _save();
+   }
+ 
+   void _save() {
+diff --git a/lib/screens/settings_screen.dart b/lib/screens/settings_screen.dart
+index ebbf18e..bd0fdeb 100644
+--- a/lib/screens/settings_screen.dart
++++ b/lib/screens/settings_screen.dart
+@@ -25,6 +25,7 @@ class SettingsScreen extends StatelessWidget {
+     final rem = Get.find<ReminderController>();
+     final act = Get.find<ActivityController>();
+     final z = context.z;
++    rem.refreshStatus();
+ 
+     return Scaffold(
+       appBar: AppBar(title: const Text('الإعدادات')),
+@@ -101,6 +102,58 @@ class SettingsScreen extends StatelessWidget {
+               ),
+             ),
+ 
++            Padding(
++              padding: const EdgeInsets.only(top: 10),
++              child: ZCard(
++                child: Column(
++                  crossAxisAlignment: CrossAxisAlignment.start,
++                  children: [
++                    Text('حالة الإشعارات',
++                        style: TextStyle(fontWeight: FontWeight.w900, color: z.text)),
++                    const SizedBox(height: 8),
++                    _StatusRow('السماح بالإشعارات', rem.notifAllowed.value),
++                    _StatusRow('التوقيت الدقيق (المنبّهات)', rem.exactAllowed.value),
++                    Text('تنبيهات مجدولة الآن: ${ar(rem.pending.value)}',
++                        style: TextStyle(color: z.subtext, fontSize: 12.5)),
++                    const SizedBox(height: 10),
++                    Wrap(
++                      spacing: 8,
++                      runSpacing: 8,
++                      children: [
++                        OutlinedButton.icon(
++                          onPressed: rem.testNow,
++                          icon: const Icon(Icons.notifications_active_outlined),
++                          label: const Text('إشعار تجريبي الآن'),
++                        ),
++                        OutlinedButton.icon(
++                          onPressed: () {
++                            rem.testIn(30);
++                            toast('تمّ', 'سيصلك تنبيه بعد ٣٠ ثانية. أغلق الشاشة لتجرّب.');
++                          },
++                          icon: const Icon(Icons.timer_outlined),
++                          label: const Text('بعد ٣٠ ثانية'),
++                        ),
++                        if (!rem.exactAllowed.value || !rem.notifAllowed.value)
++                          ElevatedButton.icon(
++                            onPressed: () async {
++                              await rem.requestPermission();
++                              await rem.reschedule();
++                            },
++                            icon: const Icon(Icons.lock_open_rounded),
++                            label: const Text('منح الأذونات'),
++                          ),
++                      ],
++                    ),
++                    const SizedBox(height: 8),
++                    Text(
++                      'لو لم تصل التنبيهات: من إعدادات الهاتف اجعل بطارية التطبيق «بدون قيود» واسمح له بالعمل في الخلفية (بعض الهواتف مثل شاومي وسامسونج وأوبو تقتل التطبيقات المغلقة).',
++                      style: TextStyle(color: z.subtext, fontSize: 12, height: 1.6),
++                    ),
++                  ],
++                ),
++              ),
++            ),
++
+             // العبادات
+             const SectionTitle('العبادات', icon: Icons.checklist_rounded),
+             ZCard(
+@@ -251,3 +304,29 @@ class SettingsScreen extends StatelessWidget {
+     Get.until((r) => r.isFirst);
+   }
+ }
++
++class _StatusRow extends StatelessWidget {
++  final String label;
++  final bool ok;
++  const _StatusRow(this.label, this.ok);
++
++  @override
++  Widget build(BuildContext context) {
++    return Padding(
++      padding: const EdgeInsets.symmetric(vertical: 3),
++      child: Row(
++        children: [
++          Icon(ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
++              size: 18, color: ok ? AppColors.emeraldLight : Colors.orange.shade800),
++          const SizedBox(width: 8),
++          Text(label),
++          const Spacer(),
++          Text(ok ? 'مفعّل' : 'غير مفعّل',
++              style: TextStyle(
++                  fontWeight: FontWeight.w800,
++                  color: ok ? AppColors.emeraldLight : Colors.orange.shade800)),
++        ],
++      ),
++    );
++  }
++}
+diff --git a/lib/services/notification_service.dart b/lib/services/notification_service.dart
+index d3c724b..5adc10b 100644
+--- a/lib/services/notification_service.dart
++++ b/lib/services/notification_service.dart
+@@ -33,8 +33,11 @@ class NotificationService extends GetxService {
+       'zad_reminders',
+       'تذكيرات زاد',
+       channelDescription: 'تذكيرات العبادات اليومية في رحلتك إلى رمضان',
+-      importance: Importance.high,
+-      priority: Priority.high,
++      importance: Importance.max,
++      priority: Priority.max,
++      playSound: true,
++      enableVibration: true,
++      category: AndroidNotificationCategory.reminder,
+     ),
+     iOS: DarwinNotificationDetails(),
+   );
+@@ -56,6 +59,13 @@ class NotificationService extends GetxService {
+         requestSoundPermission: false,
+       );
+       await _plugin.initialize(const InitializationSettings(android: android, iOS: ios));
++      // إنشاء القناة صراحةً بأعلى أهمية ليظهر التنبيه فوراً في وقته
++      await _android?.createNotificationChannel(const AndroidNotificationChannel(
++        'zad_reminders',
++        'تذكيرات زاد',
++        description: 'تذكيرات العبادات اليومية في رحلتك إلى رمضان',
++        importance: Importance.max,
++      ));
+       _ready = true;
+     } catch (e) {
+       debugPrint('ZAD notifications: init failed → $e');
+@@ -63,14 +73,50 @@ class NotificationService extends GetxService {
+     return this;
+   }
+ 
++  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
++      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
++
++  /// هل يسمح النظام بالتنبيهات الآن؟
++  Future<bool> notificationsEnabled() async {
++    if (!_ready) return false;
++    try {
++      return await _android?.areNotificationsEnabled() ?? true;
++    } catch (_) {
++      return true;
++    }
++  }
++
++  /// هل يسمح النظام بالمنبّهات الدقيقة (أندرويد ١٢+)؟
++  Future<bool> canScheduleExact() async {
++    if (!_ready) return false;
++    try {
++      return await _android?.canScheduleExactNotifications() ?? true;
++    } catch (_) {
++      return false;
++    }
++  }
++
++  /// عدد التنبيهات المجدولة فعلاً لدى النظام
++  Future<int> pendingCount() async {
++    if (!_ready) return 0;
++    try {
++      return (await _plugin.pendingNotificationRequests()).length;
++    } catch (_) {
++      return 0;
++    }
++  }
++
+   Future<bool> requestPermission() async {
+     if (!_ready) return false;
+     try {
+-      final android = _plugin
+-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
++      final android = _android;
+       final ios = _plugin
+           .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+       final a = await android?.requestNotificationsPermission();
++      // الإذن الثاني يفتح شاشة «المنبّهات والتذكيرات» ليسمح بالتوقيت الدقيق
++      if (android != null && !(await canScheduleExact())) {
++        await android.requestExactAlarmsPermission();
++      }
+       final i = await ios?.requestPermissions(alert: true, badge: true, sound: true);
+       return a ?? i ?? true;
+     } catch (e) {
+@@ -97,6 +143,9 @@ class NotificationService extends GetxService {
+     if (!_ready) return;
+     try {
+       await _plugin.cancelAll();
++      final mode = await canScheduleExact()
++          ? AndroidScheduleMode.exactAllowWhileIdle
++          : AndroidScheduleMode.inexactAllowWhileIdle;
+       for (final r in daily) {
+         await _plugin.zonedSchedule(
+           r.id,
+@@ -104,7 +153,7 @@ class NotificationService extends GetxService {
+           r.body,
+           _nextInstance(r.time),
+           _details,
+-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
++          androidScheduleMode: mode,
+           uiLocalNotificationDateInterpretation:
+               UILocalNotificationDateInterpretation.absoluteTime,
+           matchDateTimeComponents: DateTimeComponents.time,
+@@ -119,7 +168,7 @@ class NotificationService extends GetxService {
+           o.body,
+           tz.TZDateTime.from(o.when, tz.local),
+           _details,
+-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
++          androidScheduleMode: mode,
+           uiLocalNotificationDateInterpretation:
+               UILocalNotificationDateInterpretation.absoluteTime,
+         );
+@@ -128,4 +177,27 @@ class NotificationService extends GetxService {
+       debugPrint('ZAD notifications: schedule failed → $e');
+     }
+   }
++
++  /// إشعار فوري للتأكد أن التنبيهات تظهر على الجهاز
++  Future<void> showTestNow() async {
++    if (!_ready) return;
++    await _plugin.show(9001, 'زاد — اختبار', 'ظهر هذا التنبيه بنجاح. تذكيراتك ستصلك في أوقاتها بإذن الله.', _details);
++  }
++
++  /// إشعار مجدول بعد [seconds] ثانية لاختبار الجدولة الحقيقية (حتى مع قفل الشاشة)
++  Future<void> scheduleTest(int seconds) async {
++    if (!_ready) return;
++    final mode = await canScheduleExact()
++        ? AndroidScheduleMode.exactAllowWhileIdle
++        : AndroidScheduleMode.inexactAllowWhileIdle;
++    await _plugin.zonedSchedule(
++      9002,
++      'زاد — اختبار الجدولة',
++      'وصلك التنبيه المجدول في وقته.',
++      tz.TZDateTime.now(tz.local).add(Duration(seconds: seconds)),
++      _details,
++      androidScheduleMode: mode,
++      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
++    );
++  }
+ }
+diff --git a/lib/widgets/activity_card.dart b/lib/widgets/activity_card.dart
+index 04611ba..fc96abc 100644
+--- a/lib/widgets/activity_card.dart
++++ b/lib/widgets/activity_card.dart
+@@ -66,7 +66,21 @@ class ActivityCard extends StatelessWidget {
+                       },
+                     ),
+                   if (showCounter && !done) const SizedBox(width: 8),
+-                  _CheckCircle(done: done),
++                  _CheckCircle(
++                    done: done,
++                    // دائرة «تم اليوم»: تُتمّ العبادة بضغطة، والضغط عليها وهي مكتملة يتراجع عنها.
++                    onTap: def.id == 'quran'
++                        ? () => _onTap(act)
++                        : () {
++                            HapticFeedback.mediumImpact();
++                            if (done) {
++                              act.setCount(def.id, 0);
++                            } else {
++                              act.setCount(def.id, target);
++                              toast('تقبّل الله منك', 'سُجّلت «${def.title}» اليوم، وتبدأ من جديد غداً بإذن الله.');
++                            }
++                          },
++                  ),
+                 ],
+               ),
+               if (showCounter) ...[
+@@ -225,11 +239,23 @@ class _ResetMiniButton extends StatelessWidget {
+ 
+ class _CheckCircle extends StatelessWidget {
+   final bool done;
+-  const _CheckCircle({required this.done});
++  final VoidCallback onTap;
++  const _CheckCircle({required this.done, required this.onTap});
+ 
+   @override
+   Widget build(BuildContext context) {
+     final z = context.z;
++    return GestureDetector(
++      behavior: HitTestBehavior.opaque,
++      onTap: onTap,
++      child: Padding(
++        padding: const EdgeInsets.all(4),
++        child: _circle(z),
++      ),
++    );
++  }
++
++  Widget _circle(ZColors z) {
+     return AnimatedContainer(
+       duration: const Duration(milliseconds: 250),
+       width: 30,
+-- 
+2.43.0
+
