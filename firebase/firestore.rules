@@ -51,6 +51,11 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // ───── صحبة الخير: فهرس المجموعات التي انضممت إليها ─────
+      match /groups/{gid} {
+        allow read, create, update, delete: if isMe(uid);
+      }
+
       // ───── التشجيع ─────
       match /cheers/{id} {
         allow read: if isMe(uid);
@@ -109,6 +114,99 @@ service cloud.firestore {
              [get(/databases/$(database)/documents/friendRequests/$(fid)).data.from, request.auth.uid]);
       allow update: if false;
       allow delete: if signedIn() && request.auth.uid in resource.data.members;
+    }
+
+    // ═════════════ صحبة الخير (المجموعات) ═════════════
+    function gPath(gid) { return /databases/$(database)/documents/groups/$(gid); }
+    function isMember(gid) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid));
+    }
+    function isAdmin(gid) {
+      return signedIn() && get(gPath(gid)).data.adminId == request.auth.uid;
+    }
+    function validChallenge(d) {
+      return d.keys().hasOnly(['title','description','target','period','startKey','endKey','link','createdAt'])
+        && d.keys().hasAll(['title','target','period','startKey','endKey'])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 60
+        && (!('description' in d) || (d.description is string && d.description.size() <= 200))
+        && d.target is int && d.target >= 1 && d.target <= 100000
+        && d.period in ['daily','weekly']
+        && d.startKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && d.endKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && (!('link' in d) || (d.link is string && d.link.size() <= 30));
+    }
+
+    // رمز الدعوة → معرّف المجموعة (قراءة مستند واحد فقط، لا قائمة)
+    match /groupCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && code.matches('GRP-[0-9]{6}')
+        && request.resource.data.keys().hasOnly(['gid','adminId'])
+        && request.resource.data.gid is string
+        && request.resource.data.adminId == request.auth.uid;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.adminId == request.auth.uid;
+    }
+
+    match /groups/{gid} {
+      allow read: if isMember(gid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name','icon','code','adminId','createdAt'])
+        && request.resource.data.adminId == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.icon is string
+        && request.resource.data.icon.size() <= 8
+        && request.resource.data.code.matches('GRP-[0-9]{6}');
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.adminId == request.auth.uid;
+
+      // الأعضاء (المعرّف = uid العضو). الانضمام يتطلب رمز الدعوة الصحيح.
+      match /members/{mid} {
+        allow read: if isMember(gid);
+        allow create: if isMe(mid)
+          && request.resource.data.keys().hasOnly(['userId','name','avatar','code','joinedAt'])
+          && request.resource.data.userId == mid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 30
+          && request.resource.data.avatar is string
+          && request.resource.data.avatar.size() <= 20
+          && request.resource.data.code == getAfter(gPath(gid)).data.code;
+        allow update: if isMe(mid)
+          && request.resource.data.keys().hasOnly(['userId','name','avatar','code','joinedAt'])
+          && request.resource.data.userId == mid
+          && request.resource.data.code == resource.data.code
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 30;
+        // العضو يغادر، أو المشرف يُزيل عضواً
+        allow delete: if isMe(mid) || isAdmin(gid);
+      }
+
+      // التحديات: المشرف فقط يكتب، والأعضاء يقرؤون
+      match /challenges/{cid} {
+        allow read: if isMember(gid);
+        allow create, update: if isAdmin(gid) && validChallenge(request.resource.data);
+        allow delete: if isAdmin(gid);
+      }
+
+      // تقدّم كل عضو (المعرّف: cid_uid_periodKey) — لا يكتب إلا العضو في تقدّمه
+      match /progress/{pid} {
+        allow read: if isMember(gid);
+        allow create, update: if isMember(gid)
+          && request.resource.data.keys().hasOnly(['cid','userId','periodKey','count','updatedAt'])
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.periodKey.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && request.resource.data.cid is string
+          && pid == request.resource.data.cid + '_' + request.auth.uid + '_' + request.resource.data.periodKey
+          && request.resource.data.count is int
+          && request.resource.data.count >= 0
+          && request.resource.data.count <= 1000000;
+        allow delete: if signedIn()
+          && (resource.data.userId == request.auth.uid || isAdmin(gid));
+      }
     }
   }
 }

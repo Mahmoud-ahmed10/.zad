@@ -47,3 +47,6 @@ friendships/{from_to}            members[2], requestId, createdAt
 ## ملاحظات
 - مسح QR (الكاميرا) غير مضمّن لتجنّب أذونات وحزم إضافية؛ يُعرض QR للكود، وإضافة الصديق تتم بكتابة/لصق الكود.
 - الهوية الفعلية هي Firebase Anonymous UID. إن مُسحت بيانات التطبيق أو أُلغي تثبيته يُنشأ حساب جديد بكود جديد.
+
+## صحبة الخير (المجموعات)
+انسخ محتوى firebase/firestore.rules كاملاً إلى Firebase Console ← Firestore ← Rules ثم Publish. لا حاجة لأي فهارس إضافية.

@@ -115,6 +115,8 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     _StatusRow('السماح بالإشعارات', rem.notifAllowed.value),
                     _StatusRow('التوقيت الدقيق (المنبّهات)', rem.exactAllowed.value),
+                    Text('المنطقة الزمنية للجدولة: ${rem.notifier.timezoneName}',
+                        style: TextStyle(color: z.subtext, fontSize: 12.5)),
                     Text('تنبيهات مجدولة الآن: ${ar(rem.pending.value)}',
                         style: TextStyle(color: z.subtext, fontSize: 12.5)),
                     const SizedBox(height: 10),

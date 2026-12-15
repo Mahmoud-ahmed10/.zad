@@ -90,6 +90,7 @@ class ActivityCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (def.id == 'prayers') const _SunanPanel(),
               if (showCounter) ...[
                 const SizedBox(height: 12),
                 Row(
@@ -285,5 +286,76 @@ class _CheckCircle extends StatelessWidget {
             : const SizedBox(key: ValueKey('off')),
       ),
     );
+  }
+}
+
+/// السنن الرواتب: اختيارية، تظهر داخل بطاقة الصلوات ولا تُشترط لإتمامها.
+class _SunanPanel extends StatefulWidget {
+  const _SunanPanel();
+  @override
+  State<_SunanPanel> createState() => _SunanPanelState();
+}
+
+class _SunanPanelState extends State<_SunanPanel> {
+  bool open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final z = context.z;
+    final act = Get.find<ActivityController>();
+    return Obx(() {
+      final done = act.sunanToday();
+      final n = act.sunanRakaatToday();
+      return Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () => setState(() => open = !open),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    Icon(Icons.auto_awesome, size: 16, color: z.gold),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text('السنن الرواتب (اختيارية) — ${ar(n)} من ${ar(12)} ركعة',
+                          style: TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w700, color: z.text)),
+                    ),
+                    Icon(open ? Icons.expand_less : Icons.expand_more, color: z.subtext),
+                  ],
+                ),
+              ),
+            ),
+            if (open) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final s in ActivityController.sunanList)
+                    FilterChip(
+                      selected: done.contains(s.id),
+                      showCheckmark: true,
+                      label: Text('${s.label} (${ar(s.rakaat)})'),
+                      onSelected: (_) {
+                        HapticFeedback.selectionClick();
+                        act.toggleSunnah(s.id);
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'قال ﷺ: «مَنْ صَلَّى اثْنَتَيْ عَشْرَةَ رَكْعَةً فِي يَوْمٍ وَلَيْلَةٍ بُنِيَ لَهُ بِهِنَّ بَيْتٌ فِي الْجَنَّةِ» (رواه مسلم ٧٢٨). وقال في سنة الفجر: «خَيْرٌ مِنَ الدُّنْيَا وَمَا فِيهَا» (مسلم ٧٢٥). والسنن غير واجبة، وتُحسب صلاتك مكتملة بالفروض الخمس.',
+                style: TextStyle(fontSize: 12, height: 1.6, color: z.subtext),
+              ),
+            ],
+          ],
+        ),
+      );
+    });
   }
 }

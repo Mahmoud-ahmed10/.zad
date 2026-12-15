@@ -60,6 +60,7 @@ class NotificationService extends GetxService {
         tz.setLocalLocation(tz.getLocation(tzInfo.identifier));
       } catch (e) {
         debugPrint('ZAD notifications: timezone fallback → $e');
+        _fallbackTimezone();
       }
       const android = AndroidInitializationSettings('@mipmap/ic_launcher');
       const ios = DarwinInitializationSettings(
@@ -81,6 +82,32 @@ class NotificationService extends GetxService {
     }
     if (!_readyC.isCompleted) _readyC.complete();
     return this;
+  }
+
+  /// اسم المنطقة الزمنية المستخدمة في الجدولة (للتشخيص في الإعدادات)
+  String get timezoneName => tz.local.name;
+
+  /// إن تعذّر معرفة منطقة الجهاز: نختار منطقة لها نفس فرق التوقيت الحالي بدل الاعتماد على UTC
+  void _fallbackTimezone() {
+    try {
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final off = DateTime.now().timeZoneOffset.inMilliseconds;
+      for (final id in const ['Africa/Cairo', 'Asia/Riyadh', 'Asia/Dubai', 'Europe/Istanbul', 'Europe/London']) {
+        final loc = tz.getLocation(id);
+        if (loc.timeZone(nowMs).offset == off) {
+          tz.setLocalLocation(loc);
+          return;
+        }
+      }
+      for (final loc in tz.timeZoneDatabase.locations.values) {
+        if (loc.timeZone(nowMs).offset == off) {
+          tz.setLocalLocation(loc);
+          return;
+        }
+      }
+    } catch (e) {
+      debugPrint('ZAD notifications: tz offset fallback failed → $e');
+    }
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin

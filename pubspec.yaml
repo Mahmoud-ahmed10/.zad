@@ -20,6 +20,7 @@ dependencies:
   flutter_timezone: ^5.1.1
   google_fonts: ^6.2.1
   quran: ^1.4.1
+  just_audio: ^0.9.40
   intl: any
   firebase_core: ^3.6.0
   firebase_auth: ^5.3.1

@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:quran/quran.dart' as quran;
 
+import '../controllers/quran_audio_controller.dart';
 import '../controllers/quran_controller.dart';
+import '../data/reciters_data.dart';
+import 'tafsir_screen.dart';
 import '../controllers/reader_controller.dart';
 import '../core/theme.dart';
 import '../core/ui_helpers.dart';
@@ -24,9 +27,14 @@ class SurahReaderScreen extends StatefulWidget {
 class _SurahReaderScreenState extends State<SurahReaderScreen> {
   final reader = Get.find<QuranReaderController>();
   final _scroll = ScrollController();
+  late final QuranAudioController audio = Get.isRegistered<QuranAudioController>()
+      ? Get.find<QuranAudioController>()
+      : Get.put(QuranAudioController(), permanent: true);
+  Worker? _audioWorker;
   final List<GlobalKey> _keys = [];
   final List<TapGestureRecognizer> _taps = [];
 
+  int _lastGroup = -1;
   late final int _count = quran.getVerseCount(widget.surah);
   late final String _name = quran.getSurahNameArabic(widget.surah);
 
@@ -56,6 +64,18 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       final verse = v;
       _taps.add(TapGestureRecognizer()..onTap = () => _verseMenu(verse));
     }
+    // تتبّع الآية الجارية في التلاوة وتمرير الصفحة إليها
+    _audioWorker = ever<int>(audio.currentAyah, (a) {
+      if (a <= 0 || audio.surah.value != widget.surah) return;
+      final idx = _groups.indexWhere((g) => a >= g.from && a <= g.to);
+      if (idx < 0 || idx == _lastGroup) return;
+      _lastGroup = idx;
+      final ctx = _keys[idx].currentContext;
+      if (ctx != null && mounted) {
+        Scrollable.ensureVisible(ctx,
+            duration: const Duration(milliseconds: 400), alignment: 0.05, curve: Curves.easeOut);
+      }
+    });
     final target = widget.ayah;
     if (target != null && target > 1) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -72,6 +92,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
   @override
   void dispose() {
+    _audioWorker?.dispose();
+    if (audio.surah.value == widget.surah) audio.stop();
     for (final t in _taps) {
       t.dispose();
     }
@@ -101,6 +123,23 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             },
           ),
           ListTile(
+            leading: Icon(Icons.play_circle_outline_rounded, color: z.primary),
+            title: const Text('استمع من هذه الآية'),
+            onTap: () {
+              Navigator.of(ctx).pop();
+              _lastGroup = -1;
+              audio.play(widget.surah, count: _count, from: verse);
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.menu_book_rounded, color: z.primary),
+            title: const Text('تفسير الآية'),
+            onTap: () {
+              Navigator.of(ctx).pop();
+              Get.to(() => TafsirScreen(surah: widget.surah, ayah: verse));
+            },
+          ),
+          ListTile(
             leading: Icon(Icons.copy_rounded, color: z.primary),
             title: const Text('نسخ الآية'),
             onTap: () async {
@@ -111,6 +150,120 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
             },
           ),
         ],
+      );
+    });
+  }
+
+  // ───────── اختيار القارئ ─────────
+  void _reciterSheet() {
+    showZSheet(context, (ctx) {
+      return Obx(() => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('اختر القارئ',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: ctx.z.text)),
+              const SizedBox(height: 6),
+              for (var i = 0; i < reciters.length; i++)
+                ListTile(
+                  dense: true,
+                  leading: Icon(
+                      audio.reciterIdx.value == i
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off,
+                      color: ctx.z.primary),
+                  title: Text(reciters[i].name),
+                  onTap: () {
+                    audio.setReciter(i);
+                    Navigator.of(ctx).pop();
+                  },
+                ),
+            ],
+          ));
+    });
+  }
+
+  Widget _playerBar() {
+    return Obx(() {
+      final z = context.z;
+      final mine = audio.surah.value == widget.surah;
+      final on = mine && audio.active;
+      return Container(
+        decoration: BoxDecoration(
+          color: z.card,
+          border: Border(top: BorderSide(color: z.border)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: _reciterSheet,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(audio.reciter.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w800, fontSize: 13.5, color: z.text)),
+                          Text(
+                              on
+                                  ? 'الآية ${ar(audio.currentAyah.value)} — اضغط لتغيير القارئ'
+                                  : 'اضغط لتغيير القارئ',
+                              style: TextStyle(fontSize: 11.5, color: z.subtext)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                if (on)
+                  IconButton(
+                      tooltip: 'السابقة',
+                      onPressed: audio.previous,
+                      icon: const Icon(Icons.skip_next_rounded)),
+                if (on && audio.loading.value && !audio.playing.value)
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
+                  )
+                else
+                  IconButton(
+                    iconSize: 34,
+                    color: z.primary,
+                    tooltip: audio.playing.value && on ? 'إيقاف مؤقت' : 'تشغيل',
+                    onPressed: () {
+                      if (on) {
+                        audio.toggle();
+                      } else {
+                        _lastGroup = -1;
+                        audio.play(widget.surah, count: _count);
+                      }
+                    },
+                    icon: Icon(audio.playing.value && on
+                        ? Icons.pause_circle_filled_rounded
+                        : Icons.play_circle_fill_rounded),
+                  ),
+                if (on)
+                  IconButton(
+                      tooltip: 'التالية',
+                      onPressed: audio.next,
+                      icon: const Icon(Icons.skip_previous_rounded)),
+                if (on)
+                  IconButton(
+                      tooltip: 'إيقاف',
+                      onPressed: audio.stop,
+                      icon: const Icon(Icons.stop_rounded)),
+              ],
+            ),
+          ),
+        ),
       );
     });
   }
@@ -189,6 +342,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     final showBasmala = surah != 1 && surah != 9;
 
     return Scaffold(
+      bottomNavigationBar: _playerBar(),
       appBar: AppBar(
         title: Text('سورة $_name'),
         actions: [
@@ -260,9 +414,11 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                               TextSpan(
                                 text: quran.getVerse(surah, v),
                                 recognizer: _taps[v - 1],
-                                style: (markS == surah && markA == v)
-                                    ? TextStyle(backgroundColor: AppColors.gold.withOpacity(0.25))
-                                    : null,
+                                style: (audio.surah.value == surah && audio.currentAyah.value == v)
+                                    ? TextStyle(backgroundColor: z.primary.withOpacity(0.22))
+                                    : (markS == surah && markA == v)
+                                        ? TextStyle(backgroundColor: AppColors.gold.withOpacity(0.25))
+                                        : null,
                               ),
                               TextSpan(
                                 text: ' ${quran.getVerseEndSymbol(v)} ',

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:get/get.dart';
 
 import '../core/hijri.dart';
+import '../core/ui_helpers.dart';
 import '../core/utils.dart';
 import '../services/notification_service.dart';
 import '../services/storage_service.dart';
@@ -90,6 +91,37 @@ class ReminderController extends GetxController {
     await requestPermission();
     await notifier.scheduleTest(seconds);
     await refreshStatus();
+  }
+
+  /// يُستدعى بعد تهيئة الإشعارات: يحدّث الحالة، ويطلب الأذونات أول مرة، ثم يجدول.
+  Future<void> startupSetup() async {
+    await refreshStatus();
+    ever(app.resumed, (_) => refreshStatus());
+    if (app.onboarded.value) {
+      await _askFirstTime();
+    } else {
+      ever(app.onboarded, (v) {
+        if (v == true) _askFirstTime();
+      });
+    }
+    await reschedule();
+  }
+
+  Future<void> _askFirstTime() async {
+    if (st.prefs.getBool('perm_asked') == true) return;
+    await st.prefs.setBool('perm_asked', true);
+    await refreshStatus();
+    if (notifAllowed.value && exactAllowed.value) return;
+    final ok = await confirmDialog(
+      'تفعيل التنبيهات',
+      'لتصلك تذكيرات العبادات وإشعارات الصلاة في أوقاتها، اسمح لزاد بإرسال الإشعارات، وبالمنبّهات الدقيقة (ستُفتح شاشة إعدادات النظام).',
+      okLabel: 'متابعة',
+    );
+    if (ok) {
+      await requestPermission();
+      await refreshStatus();
+      await reschedule();
+    }
   }
 
   Future<bool> requestPermission() async {

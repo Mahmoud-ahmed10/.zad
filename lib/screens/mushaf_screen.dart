@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:quran/quran.dart' as quran;
 
+import '../controllers/app_controller.dart';
 import '../controllers/reader_controller.dart';
 import '../core/theme.dart';
 import '../core/ui_helpers.dart';
 import '../core/utils.dart';
+import '../data/daily_content.dart';
+import 'tafsir_screen.dart';
 import '../widgets/common.dart';
 import 'ayah_search_screen.dart';
 import 'surah_reader_screen.dart';
@@ -112,7 +115,15 @@ class _MushafScreenState extends State<MushafScreen> {
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
             itemCount: shown.length + 1,
             itemBuilder: (ctx, idx) {
-              if (idx == 0) return _continueCard(ctx, reader, z);
+              if (idx == 0) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _continueCard(ctx, reader, z),
+                    if (_q.isEmpty) ...[_ayahOfDay(ctx, z), _hadithOfDay(ctx, z)],
+                  ],
+                );
+              }
               final i = shown[idx - 1];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -148,6 +159,103 @@ class _MushafScreenState extends State<MushafScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  /// تحويل اسم السورة (من المحتوى اليومي) ورقم الآية إلى (سورة، آية)
+  (int, int)? _resolve(VerseItem v) {
+    final target = _norm(v.surah.replaceAll('سورة', ''));
+    var s = 0;
+    for (var i = 0; i < _names.length; i++) {
+      if (_norm(_names[i]) == target) {
+        s = i + 1;
+        break;
+      }
+    }
+    if (s == 0) return null;
+    final western = v.ayah.split('').map((c) {
+      final k = '٠١٢٣٤٥٦٧٨٩'.indexOf(c);
+      return k >= 0 ? '$k' : c;
+    }).join();
+    final m = RegExp(r'\d+').firstMatch(western);
+    final a = m == null ? 1 : int.parse(m.group(0)!);
+    if (a < 1 || a > quran.getVerseCount(s)) return null;
+    return (s, a);
+  }
+
+  Widget _ayahOfDay(BuildContext context, ZColors z) {
+    final v = DailyContent.verseOf(Get.find<AppController>().today);
+    final r = _resolve(v);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ZCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              const Icon(Icons.wb_sunny_rounded, color: AppColors.gold, size: 20),
+              const SizedBox(width: 6),
+              Text('آية اليوم',
+                  style: TextStyle(fontWeight: FontWeight.w900, color: z.text, fontSize: 15)),
+            ]),
+            const SizedBox(height: 8),
+            Text('﴿ ${v.text} ﴾',
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: ZTheme.quranStyle(context, size: 22).copyWith(height: 2)),
+            const SizedBox(height: 4),
+            Text(v.reference,
+                textAlign: TextAlign.center, style: TextStyle(color: z.subtext, fontSize: 12.5)),
+            if (r != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => Get.to(() => SurahReaderScreen(surah: r.$1, ayah: r.$2)),
+                      icon: const Icon(Icons.auto_stories_rounded, size: 18),
+                      label: const Text('افتحها في المصحف'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => Get.to(() => TafsirScreen(surah: r.$1, ayah: r.$2)),
+                      icon: const Icon(Icons.menu_book_rounded, size: 18),
+                      label: const Text('التفسير'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _hadithOfDay(BuildContext context, ZColors z) {
+    final h = DailyContent.hadithOf(Get.find<AppController>().today);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ZCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const Icon(Icons.format_quote_rounded, color: AppColors.gold, size: 22),
+              const SizedBox(width: 6),
+              Text('حديث اليوم',
+                  style: TextStyle(fontWeight: FontWeight.w900, color: z.text, fontSize: 15)),
+            ]),
+            const SizedBox(height: 8),
+            Text(h.text, style: TextStyle(fontSize: 15.5, height: 1.9, color: z.text)),
+            const SizedBox(height: 6),
+            Text('${h.narrator} — ${h.source}',
+                style: TextStyle(color: z.subtext, fontSize: 12.5, height: 1.5)),
+          ],
+        ),
+      ),
     );
   }
 

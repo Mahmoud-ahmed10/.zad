@@ -17,7 +17,10 @@ import 'eid_screen.dart';
 import 'mushaf_screen.dart';
 import 'prayer_screen.dart';
 import 'friends_screen.dart';
+import '../controllers/reminder_controller.dart';
 import 'duas_screen.dart';
+import 'fasting_screen.dart';
+import 'groups_screen.dart';
 import '../controllers/friends_controller.dart';
 import '../controllers/prayer_controller.dart';
 import '../core/prayer_calc.dart';
@@ -73,6 +76,39 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 14),
 
               // ───── تقدّم اليوم ─────
+              // ───── تنبيه: الإشعارات متوقفة ─────
+              Obx(() {
+                final rem = Get.find<ReminderController>();
+                if (rem.notifAllowed.value && rem.exactAllowed.value) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: ZCard(
+                    borderColor: AppColors.gold,
+                    child: Row(
+                      children: [
+                        const Icon(Icons.notifications_off_rounded, color: AppColors.gold, size: 28),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            rem.notifAllowed.value
+                                ? 'التوقيت الدقيق غير مفعّل، قد تتأخر التنبيهات.'
+                                : 'الإشعارات متوقفة، لن تصلك تذكيرات العبادات ولا الصلاة.',
+                            style: TextStyle(fontSize: 13, height: 1.5, color: z.text),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            await rem.requestPermission();
+                            await rem.refreshStatus();
+                            await rem.reschedule();
+                          },
+                          child: const Text('تفعيل'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
               // ───── الصلاة القادمة ─────
               Obx(() {
                 final pc = Get.find<PrayerController>();
@@ -149,6 +185,58 @@ class HomeScreen extends StatelessWidget {
                                 style: TextStyle(
                                     fontSize: 15.5, fontWeight: FontWeight.w900, color: z.text)),
                             Text('أدعية عامة وأدعية المواقف مع المصدر',
+                                style: TextStyle(fontSize: 12.5, color: z.subtext)),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_left_rounded, color: z.subtext),
+                    ],
+                  ),
+                ),
+              ),
+              // ───── صحبة الخير ─────
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: ZCard(
+                  onTap: () => Get.to(() => const GroupsScreen()),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.diversity_3_rounded, color: AppColors.gold, size: 32),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('صحبة الخير',
+                                style: TextStyle(
+                                    fontSize: 15.5, fontWeight: FontWeight.w900, color: z.text)),
+                            Text('مجموعات خاصة بتحديات عبادة مشتركة',
+                                style: TextStyle(fontSize: 12.5, color: z.subtext)),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_left_rounded, color: z.subtext),
+                    ],
+                  ),
+                ),
+              ),
+              // ───── أيام الصيام ─────
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: ZCard(
+                  onTap: () => Get.to(() => const FastingScreen()),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.wb_twilight_rounded, color: AppColors.gold, size: 32),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('أيام الصيام المستحبة',
+                                style: TextStyle(
+                                    fontSize: 15.5, fontWeight: FontWeight.w900, color: z.text)),
+                            Text('المناسبات القادمة وأيام الصيام طوال السنة بأدلتها',
                                 style: TextStyle(fontSize: 12.5, color: z.subtext)),
                           ],
                         ),

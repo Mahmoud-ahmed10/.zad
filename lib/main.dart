@@ -14,6 +14,7 @@ import 'controllers/charity_controller.dart';
 import 'controllers/friends_controller.dart';
 import 'controllers/journey_controller.dart';
 import 'controllers/quran_controller.dart';
+import 'controllers/groups_controller.dart';
 import 'controllers/reader_controller.dart';
 import 'controllers/prayer_controller.dart';
 import 'controllers/reminder_controller.dart';
@@ -54,17 +55,20 @@ Future<void> _initCore() async {
   Get.put(PrayerController(), permanent: true);
   Get.put(ReminderController(), permanent: true);
   Get.put(FriendsController(), permanent: true);
+  Get.put(GroupsController(), permanent: true);
 }
 
 /// الأعمال الثقيلة بعد ظهور الواجهة
 Future<void> _initDeferred() async {
   try {
     await Get.find<NotificationService>().init();
+    unawaited(Get.find<ReminderController>().startupSetup());
   } catch (_) {}
   try {
     await Get.find<CloudService>().init();
   } catch (_) {}
   Get.find<FriendsController>().start();
+  Get.find<GroupsController>().start();
 }
 
 class _Boot extends StatefulWidget {

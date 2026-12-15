@@ -23,6 +23,9 @@ class AppController extends GetxController with WidgetsBindingObserver {
 
   /// يزداد كل ٣٠ ثانية (لتحديث العدّ التنازلي)
   final tick = 0.obs;
+
+  /// يزداد عند عودة التطبيق من الخلفية
+  final resumed = 0.obs;
   final hijri = const HijriDate(1445, 1, 1).obs;
 
   Timer? _timer;
@@ -61,6 +64,7 @@ class AppController extends GetxController with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       refreshDate();
       tick.value++;
+      resumed.value++;
     }
   }
 

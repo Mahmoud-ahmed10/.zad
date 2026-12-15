@@ -38,6 +38,50 @@ class ActivityController extends GetxController {
 
   void touch() => version.value++;
 
+  // ───────── السنن الرواتب (اختيارية، لا تؤثر في إنجاز بطاقة الصلوات) ─────────
+  static const List<Sunnah> sunanList = [
+    Sunnah('fajr_b', 'قبل الفجر', 2),
+    Sunnah('dhuhr_b', 'قبل الظهر', 4),
+    Sunnah('dhuhr_a', 'بعد الظهر', 2),
+    Sunnah('maghrib_a', 'بعد المغرب', 2),
+    Sunnah('isha_a', 'بعد العشاء', 2),
+  ];
+
+  Map<String, dynamic> _sunanRaw() {
+    final r = st.read(st.meta, 'sunan');
+    return r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+  }
+
+  Set<String> sunanToday() {
+    version.value;
+    final l = _sunanRaw()[dateKey(app.today)];
+    return l is List ? l.map((e) => e.toString()).toSet() : <String>{};
+  }
+
+  int sunanRakaatToday() =>
+      sunanList.where((s) => sunanToday().contains(s.id)).fold(0, (a, s) => a + s.rakaat);
+
+  void toggleSunnah(String id) {
+    final m = _sunanRaw();
+    final k = dateKey(app.today);
+    final cur = sunanToday();
+    cur.contains(id) ? cur.remove(id) : cur.add(id);
+    m[k] = cur.toList();
+    if (m.length > 40) {
+      final keys = m.keys.toList()..sort();
+      for (final old in keys.take(m.length - 40)) {
+        m.remove(old);
+      }
+    }
+    st.write(st.meta, 'sunan', m);
+    touch();
+  }
+
+  void _clearSunanToday() {
+    final m = _sunanRaw();
+    if (m.remove(dateKey(app.today)) != null) st.write(st.meta, 'sunan', m);
+  }
+
   // ───────── التحميل والحفظ ─────────
   void _loadDefs() {
     final raw = st.read(st.meta, 'activities');
@@ -213,6 +257,7 @@ class ActivityController extends GetxController {
     st.daily.delete(k);
     _banked.remove(k);
     _closed.remove(k);
+    _clearSunanToday();
     _saveBank();
     touch();
   }
@@ -414,4 +459,11 @@ class ActivityController extends GetxController {
     defs = ActivityDef.defaults();
     touch();
   }
+}
+
+class Sunnah {
+  final String id;
+  final String label;
+  final int rakaat;
+  const Sunnah(this.id, this.label, this.rakaat);
 }
