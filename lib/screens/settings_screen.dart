@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:get/get.dart';
 
 import '../controllers/achievement_controller.dart';
@@ -250,6 +254,27 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            if (Platform.isAndroid) ...[
+              const SizedBox(height: 8),
+              const SectionTitle('مشاركة التطبيق', icon: Icons.share_rounded),
+              ZCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'أرسل ملف التطبيق (APK) لأصدقائك على أندرويد عبر واتساب أو بلوتوث أو أي تطبيق، ليثبّتوه ويرافقوك في الرحلة.',
+                      style: TextStyle(height: 1.7, color: z.text),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      onPressed: _shareApk,
+                      icon: const Icon(Icons.android_rounded),
+                      label: const Text('مشاركة ملف التطبيق (APK)'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             Center(
               child: Text('زاد — رحلتك الروحية إلى رمضان\nالإصدار ١٫٠٫٠',
@@ -260,6 +285,21 @@ class SettingsScreen extends StatelessWidget {
         );
       }),
     );
+  }
+
+  Future<void> _shareApk() async {
+    try {
+      final path = await const MethodChannel('zad/app').invokeMethod<String>('apkPath');
+      if (path == null) throw Exception('no path');
+      final out = File('${Directory.systemTemp.path}/zad.apk');
+      await File(path).copy(out.path);
+      await Share.shareXFiles(
+        [XFile(out.path, mimeType: 'application/vnd.android.package-archive', name: 'zad.apk')],
+        text: 'تطبيق زاد — رحلتك الروحية إلى رمضان 🌙',
+      );
+    } catch (e) {
+      toast('تعذّرت المشاركة', 'لم نتمكن من تجهيز ملف التطبيق.');
+    }
   }
 
   Future<void> _pickTime(BuildContext context, ReminderController rem, String key) async {
@@ -303,8 +343,8 @@ class SettingsScreen extends StatelessWidget {
 
     app.userName.value = '';
     app.avatar.value = 'mosque';
-    app.hijriOffset.value = 0;
-    app.setHijriOffset(0);
+    app.hijriOffset.value = 1;
+    app.setHijriOffset(1);
     await app.setThemeMode(ThemeMode.light);
     app.onboarded.value = false;
     Get.until((r) => r.isFirst);

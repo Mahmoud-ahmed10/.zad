@@ -133,6 +133,8 @@ class ZadApp extends StatelessWidget {
     return GetMaterialApp(
       title: 'زاد',
       debugShowCheckedModeBanner: false,
+      defaultTransition: Transition.fadeIn,
+      transitionDuration: const Duration(milliseconds: 170),
       locale: const Locale('ar'),
       fallbackLocale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],

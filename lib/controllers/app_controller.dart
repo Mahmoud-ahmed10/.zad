@@ -16,7 +16,7 @@ class AppController extends GetxController with WidgetsBindingObserver {
   final userName = ''.obs;
   final avatar = 'mosque'.obs;
   final themeMode = ThemeMode.light.obs;
-  final hijriOffset = 0.obs;
+  final hijriOffset = 1.obs;
   final onboarded = false.obs;
 
   final todayKey = ''.obs;
@@ -37,7 +37,7 @@ class AppController extends GetxController with WidgetsBindingObserver {
     userName.value = p.getString('userName') ?? '';
     avatar.value = p.getString('avatar') ?? 'mosque';
     onboarded.value = p.getBool('onboarded') ?? false;
-    hijriOffset.value = p.getInt('hijriOffset') ?? 0;
+    hijriOffset.value = p.getInt('hijriOffset') ?? 1;
     HijriService.offset = hijriOffset.value;
     themeMode.value = switch (p.getString('themeMode')) {
       'dark' => ThemeMode.dark,

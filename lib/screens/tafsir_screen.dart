@@ -20,12 +20,51 @@ class TafsirScreen extends StatefulWidget {
 
 class _TafsirScreenState extends State<TafsirScreen> {
   late int _ayah = widget.ayah;
-  int _ed = 0;
-  late Future<String?> _future = _load();
+  final int _ed = 0;
+  final _scroll = ScrollController();
+  String? _text;
+  bool _loading = true;
+  int _token = 0;
 
-  Future<String?> _load() => TafsirService.fetch(tafsirEditions[_ed].id, widget.surah, _ayah);
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
 
-  void _reload() => setState(() => _future = _load());
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final token = ++_token;
+    setState(() {
+      _loading = true;
+      _text = null;
+    });
+    String? t;
+    try {
+      t = await TafsirService.fetch(tafsirEditions[_ed], widget.surah, _ayah);
+    } catch (_) {}
+    if (!mounted || token != _token) return;
+    setState(() {
+      _text = t;
+      _loading = false;
+    });
+  }
+
+  void _go(int delta) {
+    final count = quran.getVerseCount(widget.surah);
+    final n = _ayah + delta;
+    if (n < 1 || n > count) return;
+    setState(() => _ayah = n);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _load();
+  }
+
+  void _reload() => _load();
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +74,7 @@ class _TafsirScreenState extends State<TafsirScreen> {
     return Scaffold(
       appBar: AppBar(title: Text('تفسير سورة $name')),
       body: ListView(
+        controller: _scroll,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           ZCard(
@@ -50,87 +90,11 @@ class _TafsirScreenState extends State<TafsirScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              for (var i = 0; i < tafsirEditions.length; i++)
-                ChoiceChip(
-                  label: Text(tafsirEditions[i].name),
-                  selected: _ed == i,
-                  onSelected: (_) {
-                    _ed = i;
-                    _reload();
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          FutureBuilder<String?>(
-            future: _future,
-            builder: (ctx, snap) {
-              if (snap.connectionState != ConnectionState.done) {
-                return const Padding(
-                  padding: EdgeInsets.all(30),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              final t = snap.data;
-              if (t == null) {
-                return ZCard(
-                  child: Column(
-                    children: [
-                      Text('تعذّر تحميل التفسير. يحتاج أول تحميل لكل آية إلى إنترنت، ثم يُحفظ على جهازك.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: z.text, height: 1.6)),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                          onPressed: _reload,
-                          icon: const Icon(Icons.refresh_rounded),
-                          label: const Text('إعادة المحاولة')),
-                    ],
-                  ),
-                );
-              }
-              return ZCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('تفسير ${tafsirEditions[_ed].name}',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w900, color: z.primary, fontSize: 14)),
-                    const SizedBox(height: 8),
-                    SelectableText(t.trim(),
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(fontSize: 16, height: 1.9, color: z.text)),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: TextButton.icon(
-                        onPressed: () async {
-                          await Clipboard.setData(ClipboardData(text: t.trim()));
-                          toast('تمّ النسخ', 'نُسخ التفسير.');
-                        },
-                        icon: const Icon(Icons.copy_rounded, size: 18),
-                        label: const Text('نسخ'),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _ayah > 1
-                      ? () {
-                          _ayah--;
-                          _reload();
-                        }
-                      : null,
+                  onPressed: _ayah > 1 ? () => _go(-1) : null,
                   icon: const Icon(Icons.arrow_forward_rounded),
                   label: const Text('الآية السابقة'),
                 ),
@@ -138,18 +102,64 @@ class _TafsirScreenState extends State<TafsirScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _ayah < count
-                      ? () {
-                          _ayah++;
-                          _reload();
-                        }
-                      : null,
+                  onPressed: _ayah < count ? () => _go(1) : null,
                   icon: const Icon(Icons.arrow_back_rounded),
                   label: const Text('الآية التالية'),
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 10),
+          Builder(builder: (ctx) {
+            if (_loading) {
+              return const Padding(
+                padding: EdgeInsets.all(30),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            final t = _text;
+            if (t == null) {
+              return ZCard(
+                child: Column(
+                  children: [
+                    Text('تعذّر تحميل التفسير. يحتاج أول تحميل لكل آية إلى إنترنت، ثم يُحفظ على جهازك.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: z.text, height: 1.6)),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                        onPressed: _reload,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('إعادة المحاولة')),
+                  ],
+                ),
+              );
+            }
+            return ZCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('التفسير الميسّر',
+                      style: TextStyle(fontWeight: FontWeight.w900, color: z.primary, fontSize: 14)),
+                  const SizedBox(height: 8),
+                  SelectableText(t.trim(),
+                      textDirection: TextDirection.rtl,
+                      style: TextStyle(fontSize: 16, height: 1.9, color: z.text)),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton.icon(
+                      onPressed: () async {
+                        await Clipboard.setData(ClipboardData(text: t.trim()));
+                        toast('تمّ النسخ', 'نُسخ التفسير.');
+                      },
+                      icon: const Icon(Icons.copy_rounded, size: 18),
+                      label: const Text('نسخ'),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
         ],
       ),
     );

@@ -376,17 +376,61 @@ class _FriendCard extends StatelessWidget {
                 PopupMenuButton<String>(
                   icon: Icon(Icons.more_vert, color: z.subtext),
                   onSelected: (v) async {
-                    if (v == 'remove') {
+                    if (v == 'hide') {
+                      c.setHiddenFrom(f, !c.hiddenFrom.contains(f.uid));
+                    } else if (v == 'remove') {
                       final ok = await confirmDialog(
                           'إزالة صديق', 'هل تريد إزالة ${f.name} من رفقائك؟ لن يرى أي منكما تقدّم الآخر.',
                           okLabel: 'إزالة');
                       if (ok) c.removeFriend(f);
                     }
                   },
-                  itemBuilder: (_) => const [PopupMenuItem(value: 'remove', child: Text('إزالة من الرفقاء'))],
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                        value: 'hide',
+                        child: Text(c.hiddenFrom.contains(f.uid)
+                            ? 'إظهار تقدّمي لهذا الصديق'
+                            : 'إخفاء تقدّمي عن هذا الصديق')),
+                    const PopupMenuItem(value: 'remove', child: Text('إزالة من الرفقاء')),
+                  ],
                 ),
               ],
             ),
+            if (c.hiddenFrom.contains(f.uid))
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  children: [
+                    Icon(Icons.visibility_off_rounded, size: 15, color: z.gold),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text('تقدّمك مخفي عن ${f.name}',
+                          style: TextStyle(fontSize: 12, color: z.subtext)),
+                    ),
+                  ],
+                ),
+              ),
+            if (f.hidden) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(Icons.lock_outline_rounded, size: 18, color: z.subtext),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text('أخفى ${f.name} تقدّمه عنك. يمكنك تشجيعه مع ذلك.',
+                        style: TextStyle(fontSize: 13, color: z.subtext, height: 1.5)),
+                  ),
+                ],
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  onPressed: c.online.value ? () => c.cheer(f) : null,
+                  icon: const Icon(Icons.favorite_rounded, size: 18, color: Colors.redAccent),
+                  label: Text(c.cheeredToday(f.uid) ? 'وصل تشجيعك' : 'شجع صديقك ❤️'),
+                ),
+              ),
+            ] else ...[
             const SizedBox(height: 10),
             Row(
               children: [
@@ -443,6 +487,7 @@ class _FriendCard extends StatelessWidget {
                 ),
               ],
             ),
+            ],
           ],
         ),
       ),

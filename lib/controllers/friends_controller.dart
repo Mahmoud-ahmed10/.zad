@@ -53,6 +53,7 @@ class FriendInfo {
   int quranToday; // صفحات القرآن المقروءة اليوم
   int quranTotal; // إجمالي صفحات القرآن المقروءة
   int syncedAtMs; // آخر تحديث وصلنا من الخادم
+  bool hidden; // الصديق أخفى تقدّمه عني
 
   FriendInfo(
     this.uid, {
@@ -69,6 +70,7 @@ class FriendInfo {
     this.quranToday = 0,
     this.quranTotal = 0,
     this.syncedAtMs = 0,
+    this.hidden = false,
   }) : tasks = tasks ?? [];
 
   Map<String, dynamic> toJson() => {
@@ -86,6 +88,7 @@ class FriendInfo {
         'qToday': quranToday,
         'qTotal': quranTotal,
         'synced': syncedAtMs,
+        'hidden': hidden,
       };
 
   factory FriendInfo.fromJson(Map<String, dynamic> j) => FriendInfo(
@@ -105,6 +108,7 @@ class FriendInfo {
         quranToday: ((j['qToday'] ?? 0) as num).toInt(),
         quranTotal: ((j['qTotal'] ?? 0) as num).toInt(),
         syncedAtMs: ((j['synced'] ?? 0) as num).toInt(),
+        hidden: (j['hidden'] ?? false) as bool,
       );
 }
 
@@ -145,12 +149,16 @@ class FriendsController extends GetxController {
   final outgoing = <String>{}.obs;
   final busy = false.obs;
 
+  /// أصدقاء أخفيت تقدّمي عنهم
+  final hiddenFrom = <String>{}.obs;
+
   String? uid;
   FirebaseFirestore get _db => cloud.db;
   final List<StreamSubscription<dynamic>> _subs = [];
   final Map<String, List<StreamSubscription<dynamic>>> _friendSubs = {};
   StreamSubscription<dynamic>? _connSub;
   Timer? _debounce;
+  final Map<String, Timer> _retryTimers = {};
   bool _booting = false;
   bool _started = false;
   String? _lastCheerSeen;
@@ -180,6 +188,9 @@ class FriendsController extends GetxController {
   void onClose() {
     _connSub?.cancel();
     _debounce?.cancel();
+    for (final t in _retryTimers.values) {
+      t.cancel();
+    }
     _cancelAll();
     super.onClose();
   }
@@ -296,8 +307,9 @@ class FriendsController extends GetxController {
         'userId': uid,
         'displayName': displayName.length > 30 ? displayName.substring(0, 30) : displayName,
         'avatar': app.avatar.value,
-        'totalPoints': _ach.totalCompleted.value * 10,
-        'currentStreak': act.closedStreak,
+        // النقاط والاستمرار تُنشر في سجل التقدّم فقط (حتى يمكن إخفاؤها عن أصدقاء محدّدين)
+        'totalPoints': 0,
+        'currentStreak': 0,
         'lastActiveAt': FieldValue.serverTimestamp(),
       };
 
@@ -407,6 +419,13 @@ class FriendsController extends GetxController {
       outgoing.assignAll(snap.docs.map((d) => (d.data()['to'] ?? '') as String));
     }, onError: (Object e) => debugPrint('outgoing: $e')));
 
+    _subs.add(_db.collection('users').doc(me).collection('hiddenFrom').snapshots().listen((snap) {
+      hiddenFrom
+        ..clear()
+        ..addAll(snap.docs.map((d) => d.id));
+      st.prefs.setStringList('fr_hidden', hiddenFrom.toList());
+    }, onError: (Object e) => debugPrint('hiddenFrom: $e')));
+
     _lastCheerSeen = st.prefs.getString('fr_last_cheer');
     _subs.add(_db
         .collection('users')
@@ -468,8 +487,6 @@ class FriendsController extends GetxController {
       _patch(fuid, (f) {
         f.name = (m['displayName'] ?? f.name) as String;
         f.avatar = (m['avatar'] ?? f.avatar) as String;
-        f.points = ((m['totalPoints'] ?? f.points) as num).toInt();
-        f.streak = ((m['currentStreak'] ?? f.streak) as num).toInt();
       });
     }, onError: (Object e) => debugPrint('friend profile: $e')));
     subs.add(_db
@@ -480,9 +497,11 @@ class FriendsController extends GetxController {
         .limit(1)
         .snapshots()
         .listen((s) {
+      _retryTimers.remove(fuid)?.cancel();
       if (s.docs.isEmpty) return;
       final m = s.docs.first.data();
       _patch(fuid, (f) {
+        f.hidden = false;
         f.date = (m['date'] ?? '') as String;
         f.completed = ((m['completedTasks'] ?? 0) as num).toInt();
         f.total = ((m['totalTasks'] ?? 0) as num).toInt();
@@ -497,7 +516,31 @@ class FriendsController extends GetxController {
         final ts = m['updatedAt'];
         f.syncedAtMs = ts is Timestamp ? ts.millisecondsSinceEpoch : (f.syncedAtMs == 0 ? DateTime.now().millisecondsSinceEpoch : f.syncedAtMs);
       });
-    }, onError: (Object e) => debugPrint('friend progress: $e')));
+    }, onError: (Object e) {
+      debugPrint('friend progress: $e');
+      if (!e.toString().contains('permission-denied')) return;
+      // الصديق أخفى تقدّمه عني: امسح ما كان معروضاً وأعد المحاولة لاحقاً (قد يُظهره مجدداً)
+      _patch(fuid, (f) {
+        f.hidden = true;
+        f.date = '';
+        f.completed = 0;
+        f.total = 0;
+        f.percent = 0;
+        f.tasks = [];
+        f.quranToday = 0;
+        f.quranTotal = 0;
+        f.points = 0;
+        f.streak = 0;
+      });
+      _retryTimers[fuid]?.cancel();
+      _retryTimers[fuid] = Timer(const Duration(seconds: 45), () {
+        if (!friends.any((f) => f.uid == fuid)) return;
+        for (final s in _friendSubs.remove(fuid) ?? <StreamSubscription<dynamic>>[]) {
+          s.cancel();
+        }
+        _watchFriend(fuid);
+      });
+    }));
     _friendSubs[fuid] = subs;
   }
 
@@ -583,6 +626,30 @@ class FriendsController extends GetxController {
     }
   }
 
+  /// إخفاء تقدّمي عن صديق معيّن (أو إظهاره من جديد). يُطبَّق على الخادم عبر قواعد الأمان.
+  Future<void> setHiddenFrom(FriendInfo f, bool hide) async {
+    final me = uid;
+    if (me == null || !online.value) {
+      toast('تحتاج إلى إنترنت', 'يتم تطبيق هذا الإعداد على الخادم.');
+      return;
+    }
+    try {
+      final ref = _db.collection('users').doc(me).collection('hiddenFrom').doc(f.uid);
+      if (hide) {
+        await ref.set({'at': FieldValue.serverTimestamp()}).timeout(const Duration(seconds: 15));
+        hiddenFrom.add(f.uid);
+      } else {
+        await ref.delete().timeout(const Duration(seconds: 15));
+        hiddenFrom.remove(f.uid);
+      }
+      st.prefs.setStringList('fr_hidden', hiddenFrom.toList());
+      toast(hide ? 'تم الإخفاء' : 'تم الإظهار',
+          hide ? '${f.name} لن يرى تقدّمك بعد الآن.' : '${f.name} يرى تقدّمك مجدداً.');
+    } catch (e) {
+      toast('تعذّر التنفيذ', 'تأكد من الاتصال وحاول مجدداً.');
+    }
+  }
+
   Future<void> removeFriend(FriendInfo f) async {
     try {
       await _db.collection('friendships').doc(f.fid).delete().timeout(const Duration(seconds: 15));
@@ -618,6 +685,7 @@ class FriendsController extends GetxController {
   void _loadCache() {
     try {
       myCode.value = st.prefs.getString('fr_code') ?? '';
+      hiddenFrom.addAll(st.prefs.getStringList('fr_hidden') ?? const []);
       final ms = st.prefs.getInt('fr_last_sync');
       if (ms != null) lastSync.value = DateTime.fromMillisecondsSinceEpoch(ms);
       final raw = st.prefs.getString('fr_cache');

@@ -30,7 +30,10 @@ service cloud.firestore {
 
       // ───── التقدّم اليومي (سجل لكل يوم) ─────
       match /progress/{date} {
-        allow read: if isMe(uid) || (signedIn() && areFriends(request.auth.uid, uid));
+        // الصديق يقرأ تقدّمي ما لم أكن قد أخفيته عنه (users/{أنا}/hiddenFrom/{هو})
+        allow read: if isMe(uid)
+          || (signedIn() && areFriends(request.auth.uid, uid)
+              && !exists(/databases/$(database)/documents/users/$(uid)/hiddenFrom/$(request.auth.uid)));
         allow create, update: if isMe(uid)
           && date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
           && request.resource.data.keys().hasOnly(
@@ -54,6 +57,11 @@ service cloud.firestore {
       // ───── صحبة الخير: فهرس المجموعات التي انضممت إليها ─────
       match /groups/{gid} {
         allow read, create, update, delete: if isMe(uid);
+      }
+
+      // ───── الأصدقاء الذين أخفيت تقدّمي عنهم (أنا فقط أقرأ وأكتب) ─────
+      match /hiddenFrom/{fid} {
+        allow read, write: if isMe(uid);
       }
 
       // ───── التشجيع ─────
