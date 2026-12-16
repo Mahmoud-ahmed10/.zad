@@ -10,23 +10,20 @@ class ZadFirebaseOptions {
   ZadFirebaseOptions._();
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: "AIzaSyAGIZHfw1PGHBI-5wfYDLYa7rCcuHCmCkY",
-    appId:
-        "1:476399734601:android:082a1ab26ea1637e8a9498", // مثل 1:1234567890:android:abcdef
-    messagingSenderId: "476399734601",
-    projectId: "zad1-d1eaa",
-    storageBucket: "zad1-d1eaa.firebasestorage.app",
+    apiKey: 'AIzaSyAGIZHfw1PGHBI-5wfYDLYa7rCcuHCmCkY',
+    appId: '1:476399734601:android:4d22e0319e3ee6138a9498',
+    messagingSenderId: '476399734601',
+    projectId: 'zad1-d1eaa',
+    storageBucket: 'zad1-d1eaa.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'YOUR_IOS_API_KEY',
-    appId: 'YOUR_IOS_APP_ID',
-    messagingSenderId: 'YOUR_SENDER_ID',
-    projectId: 'YOUR_PROJECT_ID',
-    storageBucket: 'YOUR_PROJECT_ID.appspot.com',
+    apiKey: 'AIzaSyASREGCTmiZWmb-PIbWov0LIL5LCrAx87c',
+    appId: '1:476399734601:ios:3410be4da5088dd88a9498',
+    messagingSenderId: '476399734601',
+    projectId: 'zad1-d1eaa',
+    storageBucket: 'zad1-d1eaa.firebasestorage.app',
     iosBundleId: 'com.mahmoudahmed.zad',
   );
-
   static FirebaseOptions get current =>
       defaultTargetPlatform == TargetPlatform.iOS ? ios : android;
 

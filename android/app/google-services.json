@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:476399734601:android:082a1ab26ea1637e8a9498",
+        "mobilesdk_app_id": "1:476399734601:android:4d22e0319e3ee6138a9498",
         "android_client_info": {
-          "package_name": "com.mahmoud.zad"
+          "package_name": "com.mahmoudahmed.zad"
         }
       },
       "oauth_client": [],
