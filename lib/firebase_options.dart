@@ -24,7 +24,7 @@ class ZadFirebaseOptions {
     messagingSenderId: 'YOUR_SENDER_ID',
     projectId: 'YOUR_PROJECT_ID',
     storageBucket: 'YOUR_PROJECT_ID.appspot.com',
-    iosBundleId: 'com.example.zad',
+    iosBundleId: 'com.mahmoudahmed.zad',
   );
 
   static FirebaseOptions get current =>

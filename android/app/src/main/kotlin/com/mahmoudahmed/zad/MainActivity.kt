@@ -1,4 +1,4 @@
-package com.example.zad
+package com.mahmoudahmed.zad
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
