@@ -363,14 +363,17 @@ class GroupsController extends GetxController {
   int _linkedCount(Map<String, dynamic> ch) {
     final id = ch['link'] as String;
     final t = app.today;
+    final target = (ch['target'] as num).toInt();
+    var n = 0;
     if (ch['period'] == 'weekly') {
-      var sum = 0;
       for (var d = _weekStart(t); !d.isAfter(t); d = addDays(d, 1)) {
-        sum += act.countOn(id, d);
+        n += act.countOn(id, d);
       }
-      return sum;
+    } else {
+      n = act.countOn(id, t);
     }
-    return act.countOn(id, t);
+    // لا يتجاوز الهدف: ٥ من ٥ حتى لو فعلت أكثر في العبادة نفسها
+    return n > target ? target : n;
   }
 
   /// تقدّمي أنا (من عباداتي المحلية إن كان التحدي مربوطاً، وإلا من العدّاد اليدوي)
@@ -379,7 +382,8 @@ class GroupsController extends GetxController {
     act.version.value;
     if (isLinked(ch)) return _linkedCount(ch);
     final key = '$gid|${ch['id']}|${periodKeyOf(ch)}';
-    if (_manual.containsKey(key)) return _manual[key]!;
+    final cap = (ch['target'] as num).toInt();
+    if (_manual.containsKey(key)) return _manual[key]!.clamp(0, cap);
     return progress[gid]?['${ch['id']}|$uid|${periodKeyOf(ch)}'] ?? 0;
   }
 
@@ -392,7 +396,7 @@ class GroupsController extends GetxController {
   void bump(String gid, Map<String, dynamic> ch, int delta) {
     if (isLinked(ch) || !isActive(ch)) return;
     final key = '$gid|${ch['id']}|${periodKeyOf(ch)}';
-    final v = (myCount(gid, ch) + delta).clamp(0, 100000);
+    final v = (myCount(gid, ch) + delta).clamp(0, (ch['target'] as num).toInt());
     _manual[key] = v;
     _changed();
     _push(gid, ch, v);

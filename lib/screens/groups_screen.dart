@@ -36,40 +36,87 @@ class _GroupsScreenState extends State<GroupsScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('إنشاء مجموعة',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: z.text)),
-            const SizedBox(height: 12),
+            // معاينة حيّة
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                    colors: [Color(0xFF1E8A6C), Color(0xFF0A3D31)],
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 66,
+                    height: 66,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.14),
+                        borderRadius: BorderRadius.circular(22)),
+                    child: Text(icon, style: const TextStyle(fontSize: 36)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: name,
+                      builder: (_, v, __) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(v.text.trim().isEmpty ? 'اسم مجموعتك' : v.text.trim(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white)),
+                          const SizedBox(height: 4),
+                          const Text('أنت المشرف • رمز الدعوة يُولَّد تلقائياً',
+                              style: TextStyle(color: Color(0xFFE6D3A3), fontSize: 12.5)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             TextField(
-                controller: name,
-                maxLength: 40,
-                decoration: const InputDecoration(labelText: 'اسم المجموعة')),
-            Text('صورة المجموعة', style: TextStyle(fontWeight: FontWeight.w700, color: z.subtext)),
-            const SizedBox(height: 8),
+              controller: name,
+              maxLength: 40,
+              textInputAction: TextInputAction.done,
+              decoration: const InputDecoration(
+                  labelText: 'اسم المجموعة', hintText: 'مثال: صحبة الخير 🌙'),
+            ),
+            Text('اختر صورة المجموعة',
+                style: TextStyle(fontWeight: FontWeight.w800, color: z.text)),
+            const SizedBox(height: 10),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 10,
+              runSpacing: 10,
               children: [
                 for (final e in kGroupIcons)
                   InkWell(
                     onTap: () => setS(() => icon = e),
-                    borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      width: 46,
-                      height: 46,
+                    borderRadius: BorderRadius.circular(16),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: 52,
+                      height: 52,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: icon == e ? z.primary.withOpacity(0.18) : z.cardAlt,
-                        border: Border.all(color: icon == e ? z.primary : z.border, width: 1.5),
-                        borderRadius: BorderRadius.circular(14),
+                        color: icon == e ? z.primary.withOpacity(0.16) : z.cardAlt,
+                        border: Border.all(
+                            color: icon == e ? z.primary : Colors.transparent, width: 2.5),
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Text(e, style: const TextStyle(fontSize: 24)),
+                      child: Text(e, style: TextStyle(fontSize: icon == e ? 30 : 26)),
                     ),
                   ),
               ],
             ),
-            const SizedBox(height: 14),
-            ElevatedButton(
+            const SizedBox(height: 18),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.check_rounded),
               onPressed: () async {
                 final n = name.text.trim();
                 if (n.isEmpty) {
@@ -84,7 +131,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   toast('تمّ', 'أُنشئت المجموعة، شارك رمز الدعوة مع أصدقائك.');
                 }
               },
-              child: const Text('إنشاء'),
+              label: const Text('إنشاء المجموعة'),
             ),
           ],
         );
@@ -185,12 +232,16 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   child: Row(
                     children: [
                       Container(
-                        width: 48,
-                        height: 48,
+                        width: 58,
+                        height: 58,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                            color: z.cardAlt, borderRadius: BorderRadius.circular(14)),
-                        child: Text(g['icon'] as String, style: const TextStyle(fontSize: 26)),
+                            gradient: const LinearGradient(
+                                colors: [Color(0xFF1E8A6C), Color(0xFF0A3D31)],
+                                begin: Alignment.topRight,
+                                end: Alignment.bottomLeft),
+                            borderRadius: BorderRadius.circular(18)),
+                        child: Text(g['icon'] as String, style: const TextStyle(fontSize: 30)),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -203,6 +254,20 @@ class _GroupsScreenState extends State<GroupsScreen> {
                             Text(
                                 '${ar((c.members[g['id']] ?? const []).length)} أعضاء • ${ar((c.challenges[g['id']] ?? const []).where(c.isActive).length)} تحديات نشطة',
                                 style: TextStyle(fontSize: 12.5, color: z.subtext)),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 5,
+                              runSpacing: 5,
+                              children: [
+                                for (final m in (c.members[g['id']] ?? const <Map<String, dynamic>>[]).take(4))
+                                  MemberChip(m['name'] as String,
+                                      memberColor(m['uid'] as String, c.members[g['id']]!),
+                                      fontSize: 11.5),
+                                if ((c.members[g['id']] ?? const []).length > 4)
+                                  Text('+${ar((c.members[g['id']] ?? const []).length - 4)}',
+                                      style: TextStyle(color: z.subtext, fontSize: 12)),
+                              ],
+                            ),
                           ],
                         ),
                       ),
