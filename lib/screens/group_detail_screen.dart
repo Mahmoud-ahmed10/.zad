@@ -233,12 +233,31 @@ class GroupDetailScreen extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final d in const [7, 14, 21, 30, 60, 90])
+                    for (final d in const [1, 3, 7, 14, 21, 30, 60, 90])
                       ChoiceChip(
-                        label: Text('${ar(d)} يوم'),
-                        selected: days.text == '$d',
+                        label: Text(d == 1 ? 'يوم واحد' : '${ar(d)} يوم'),
+                        selected: normalizeDigits(days.text.trim()) == '$d',
                         onSelected: (_) => setS(() => days.text = '$d'),
                       ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Text('أو اكتب عدداً آخر:',
+                        style: TextStyle(fontSize: 13, color: z.subtext)),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      width: 90,
+                      child: TextField(
+                        controller: days,
+                        textAlign: TextAlign.center,
+                        keyboardType: TextInputType.number,
+                        onChanged: (_) => setS(() {}),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                        decoration: const InputDecoration(isDense: true, suffixText: 'يوم'),
+                      ),
+                    ),
                   ],
                 ),
               ],
