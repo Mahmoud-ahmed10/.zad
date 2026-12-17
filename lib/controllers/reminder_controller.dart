@@ -81,22 +81,46 @@ class ReminderController extends GetxController {
     pending.value = await notifier.pendingCount();
   }
 
-  Future<void> testNow() async {
-    await requestPermission();
-    await notifier.showTestNow();
+  Future<bool> testNow() async {
+    await requestPermission(askExact: false);
     await refreshStatus();
+    if (!notifAllowed.value) return false;
+    final ok = await notifier.showTestNow();
+    await refreshStatus();
+    return ok;
   }
 
-  Future<void> testIn(int seconds) async {
-    await requestPermission();
-    await notifier.scheduleTest(seconds);
+  Future<bool> testIn(int seconds) async {
+    await requestPermission(askExact: true);
     await refreshStatus();
+    if (!notifAllowed.value) return false;
+    final ok = await notifier.scheduleTest(seconds);
+    await refreshStatus();
+    return ok;
+  }
+
+  Future<void> markPermissionHandled() => st.prefs.setBool('perm_asked', true);
+
+  bool get _hasAnyEnabled =>
+      enabled.values.any((v) => v) ||
+      (Get.isRegistered<PrayerController>() &&
+          Get.find<PrayerController>().notifOn.values.any((v) => v));
+
+  Future<void> _onResumed() async {
+    final prevNotif = notifAllowed.value;
+    final prevExact = exactAllowed.value;
+    await refreshStatus();
+    if ((!prevNotif && notifAllowed.value) ||
+        (!prevExact && exactAllowed.value) ||
+        (notifAllowed.value && pending.value == 0 && _hasAnyEnabled)) {
+      await reschedule();
+    }
   }
 
   /// يُستدعى بعد تهيئة الإشعارات: يحدّث الحالة، ويطلب الأذونات أول مرة، ثم يجدول.
   Future<void> startupSetup() async {
     await refreshStatus();
-    ever(app.resumed, (_) => refreshStatus());
+    ever(app.resumed, (_) => _onResumed());
     if (app.onboarded.value) {
       await _askFirstTime();
     } else {
@@ -124,9 +148,9 @@ class ReminderController extends GetxController {
     }
   }
 
-  Future<bool> requestPermission() async {
+  Future<bool> requestPermission({bool askExact = true}) async {
     permissionAsked.value = true;
-    return notifier.requestPermission();
+    return notifier.requestPermission(askExact: askExact);
   }
 
   /// ليالي ٢١ و٢٣ و٢٥ و٢٧ و٢٩: الليلة تسبق نهار ذلك اليوم، فيُذكَّر مساء اليوم السابق.

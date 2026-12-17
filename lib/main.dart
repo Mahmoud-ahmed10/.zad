@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -126,6 +127,12 @@ class _Splash extends StatelessWidget {
 class ZadApp extends StatelessWidget {
   const ZadApp({super.key});
 
+  static Transition transitionFor(TargetPlatform platform) =>
+      platform == TargetPlatform.iOS ? Transition.cupertino : Transition.fadeIn;
+
+  static Duration transitionDurationFor(TargetPlatform platform) =>
+      Duration(milliseconds: platform == TargetPlatform.iOS ? 300 : 170);
+
   @override
   Widget build(BuildContext context) {
     final app = Get.find<AppController>();
@@ -133,8 +140,9 @@ class ZadApp extends StatelessWidget {
     return GetMaterialApp(
       title: 'زاد',
       debugShowCheckedModeBanner: false,
-      defaultTransition: Transition.fadeIn,
-      transitionDuration: const Duration(milliseconds: 170),
+      defaultTransition: transitionFor(defaultTargetPlatform),
+      transitionDuration: transitionDurationFor(defaultTargetPlatform),
+      popGesture: true,
       locale: const Locale('ar'),
       fallbackLocale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
@@ -146,9 +154,13 @@ class ZadApp extends StatelessWidget {
       theme: ZTheme.light(),
       darkTheme: ZTheme.dark(),
       themeMode: app.themeMode.value,
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       home: Obx(() =>
           app.onboarded.value ? const MainShell() : const OnboardingScreen()),

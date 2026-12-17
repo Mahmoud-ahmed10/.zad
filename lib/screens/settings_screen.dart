@@ -129,14 +129,23 @@ class SettingsScreen extends StatelessWidget {
                       runSpacing: 8,
                       children: [
                         OutlinedButton.icon(
-                          onPressed: rem.testNow,
+                          onPressed: () async {
+                            final ok = await rem.testNow();
+                            if (!ok) {
+                              toast('تنبيه', 'يرجى السماح بالإشعارات من إعدادات الجهاز.');
+                            }
+                          },
                           icon: const Icon(Icons.notifications_active_outlined),
                           label: const Text('إشعار تجريبي الآن'),
                         ),
                         OutlinedButton.icon(
-                          onPressed: () {
-                            rem.testIn(30);
-                            toast('تمّ', 'سيصلك تنبيه بعد ٣٠ ثانية. أغلق الشاشة لتجرّب.');
+                          onPressed: () async {
+                            final ok = await rem.testIn(30);
+                            if (ok) {
+                              toast('تمّ', 'سيصلك تنبيه بعد ٣٠ ثانية. أغلق الشاشة لتجرّب.');
+                            } else {
+                              toast('تنبيه', 'يرجى السماح بالإشعارات من إعدادات الجهاز.');
+                            }
                           },
                           icon: const Icon(Icons.timer_outlined),
                           label: const Text('بعد ٣٠ ثانية'),

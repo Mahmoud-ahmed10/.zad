@@ -138,25 +138,23 @@ class PrayerScreen extends StatelessWidget {
   }
 
   void _pickCity(BuildContext context, PrayerController c) {
-    showZSheet(context, (ctx) {
-      return SizedBox(
-        height: MediaQuery.of(ctx).size.height * 0.6,
-        child: ListView(
-          children: [
-            for (final city in Cities.all)
-              ListTile(
-                title: Text(city.name),
-                subtitle: Text(city.country),
-                trailing: city.id == c.cityId.value
-                    ? const Icon(Icons.check_circle_rounded, color: AppColors.gold)
-                    : null,
-                onTap: () {
-                  c.setCity(city);
-                  Navigator.of(ctx).pop();
-                },
-              ),
-          ],
-        ),
+    showZSheet(context, title: 'اختر المدينة', (ctx) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final city in Cities.all)
+            ListTile(
+              title: Text(city.name),
+              subtitle: Text(city.country),
+              trailing: city.id == c.cityId.value
+                  ? const Icon(Icons.check_circle_rounded, color: AppColors.gold)
+                  : null,
+              onTap: () {
+                c.setCity(city);
+                Navigator.of(ctx).pop();
+              },
+            ),
+        ],
       );
     });
   }

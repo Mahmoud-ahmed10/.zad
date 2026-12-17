@@ -28,9 +28,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     final app = Get.find<AppController>();
+    final rem = Get.find<ReminderController>();
+    await rem.markPermissionHandled();
     await app.completeOnboarding(_name.text);
     // طلب إذن الإشعارات بعد البدء مباشرة (لا يمنع الاستخدام إن رُفض)
-    final rem = Get.find<ReminderController>();
     await rem.requestPermission();
     await rem.reschedule();
   }

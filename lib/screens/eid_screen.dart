@@ -59,16 +59,8 @@ class _EidScreenState extends State<EidScreen> with SingleTickerProviderStateMix
           ),
           SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
+              padding: const EdgeInsets.fromLTRB(20, 56, 20, 40),
               children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: IconButton(
-                    onPressed: () => Get.back(),
-                    icon: const Icon(Icons.close_rounded, color: Colors.white),
-                  ),
-                ),
-                const SizedBox(height: 10),
                 Center(
                   child: SizedBox(
                       width: 120, height: 120, child: CustomPaint(painter: const CrescentPainter())),
@@ -148,6 +140,22 @@ class _EidScreenState extends State<EidScreen> with SingleTickerProviderStateMix
                   child: const Text('العودة إلى الرئيسية'),
                 ),
               ],
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: IconButton(
+                  tooltip: 'إغلاق',
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black26,
+                  ),
+                  onPressed: () => Get.back(),
+                  icon: const Icon(Icons.close_rounded, color: Colors.white),
+                ),
+              ),
             ),
           ),
         ],

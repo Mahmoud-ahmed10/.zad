@@ -444,8 +444,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
               if (surah < quran.totalSurahCount) ...[
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => SurahReaderScreen(surah: surah + 1))),
+                  onPressed: () => Get.off(
+                    () => SurahReaderScreen(surah: surah + 1),
+                    preventDuplicates: false,
+                  ),
                   icon: const Icon(Icons.arrow_back_rounded),
                   label: Text('السورة التالية: ${quran.getSurahNameArabic(surah + 1)}'),
                 ),

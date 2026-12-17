@@ -481,40 +481,88 @@ InputDecoration zInput(String label, {String? hint}) =>
     InputDecoration(labelText: label, hintText: hint);
 
 // ───────────────────── ورقة سفلية موحّدة ─────────────────────
-Future<T?> showZSheet<T>(BuildContext context, Widget Function(BuildContext) builder) {
+Future<T?> showZSheet<T>(
+  BuildContext context,
+  Widget Function(BuildContext) builder, {
+  String? title,
+}) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
+    isDismissible: true,
+    enableDrag: true,
     backgroundColor: Colors.transparent,
     builder: (ctx) {
       final z = ctx.z;
-      return Container(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-        decoration: BoxDecoration(
-          color: z.bg,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: z.border,
-                      borderRadius: BorderRadius.circular(4),
+      final maxH = MediaQuery.sizeOf(ctx).height * 0.88;
+      return GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(ctx).unfocus(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxH),
+          child: Material(
+            color: z.bg,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                      child: Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 4,
+                            margin: const EdgeInsets.only(top: 4),
+                            decoration: BoxDecoration(
+                              color: z.border,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          if (title != null)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(44, 16, 44, 4),
+                              child: Text(
+                                title,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w900,
+                                  color: z.text,
+                                ),
+                              ),
+                            ),
+                          Align(
+                            alignment: AlignmentDirectional.topEnd,
+                            child: IconButton(
+                              tooltip: 'إغلاق',
+                              visualDensity: VisualDensity.compact,
+                              icon: Icon(Icons.close_rounded, color: z.subtext),
+                              onPressed: () => Navigator.of(ctx).pop(),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                        child: builder(ctx),
+                      ),
+                    ),
+                  ],
                 ),
-                builder(ctx),
-              ],
+              ),
             ),
           ),
         ),

@@ -30,6 +30,8 @@ class NotificationService extends GetxService {
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
   final Completer<void> _readyC = Completer<void>();
+  Future<NotificationService>? _initFuture;
+  Future<bool>? _permInFlight;
 
   /// يكتمل عند انتهاء التهيئة (نجحت أم فشلت) — التهيئة تتم بعد ظهور الواجهة لتسريع الإقلاع
   Future<void> get whenReady => _readyC.future;
@@ -45,10 +47,18 @@ class NotificationService extends GetxService {
       enableVibration: true,
       category: AndroidNotificationCategory.reminder,
     ),
-    iOS: DarwinNotificationDetails(),
+    iOS: DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+      presentBanner: true,
+      presentList: true,
+    ),
   );
 
-  Future<NotificationService> init() async {
+  Future<NotificationService> init() => _initFuture ??= _doInit();
+
+  Future<NotificationService> _doInit() async {
     if (kIsWeb) {
       if (!_readyC.isCompleted) _readyC.complete();
       return this;
@@ -67,6 +77,11 @@ class NotificationService extends GetxService {
         requestAlertPermission: false,
         requestBadgePermission: false,
         requestSoundPermission: false,
+        defaultPresentAlert: true,
+        defaultPresentBadge: true,
+        defaultPresentSound: true,
+        defaultPresentBanner: true,
+        defaultPresentList: true,
       );
       await _plugin.initialize(const InitializationSettings(android: android, iOS: ios));
       // إنشاء القناة صراحةً بأعلى أهمية ليظهر التنبيه فوراً في وقته
@@ -82,6 +97,12 @@ class NotificationService extends GetxService {
     }
     if (!_readyC.isCompleted) _readyC.complete();
     return this;
+  }
+
+  Future<bool> _ensureReady() async {
+    if (kIsWeb) return false;
+    if (!_ready) await init();
+    return _ready;
   }
 
   /// اسم المنطقة الزمنية المستخدمة في الجدولة (للتشخيص في الإعدادات)
@@ -113,11 +134,23 @@ class NotificationService extends GetxService {
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
+  IOSFlutterLocalNotificationsPlugin? get _ios => _plugin
+      .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+
   /// هل يسمح النظام بالتنبيهات الآن؟
   Future<bool> notificationsEnabled() async {
     if (!_ready) return false;
     try {
-      return await _android?.areNotificationsEnabled() ?? true;
+      if (_android != null) {
+        return await _android!.areNotificationsEnabled() ?? true;
+      }
+      if (_ios != null) {
+        final opts = await _ios!.checkPermissions();
+        if (opts != null) {
+          return opts.isEnabled || opts.isProvisionalEnabled;
+        }
+      }
+      return true;
     } catch (_) {
       return true;
     }
@@ -143,15 +176,24 @@ class NotificationService extends GetxService {
     }
   }
 
-  Future<bool> requestPermission() async {
-    if (!_ready) return false;
+  Future<bool> requestPermission({bool askExact = true}) {
+    final active = _permInFlight;
+    if (active != null) return active;
+    final run = _requestPermissionImpl(askExact: askExact).whenComplete(() {
+      _permInFlight = null;
+    });
+    _permInFlight = run;
+    return run;
+  }
+
+  Future<bool> _requestPermissionImpl({required bool askExact}) async {
+    if (!await _ensureReady()) return false;
     try {
       final android = _android;
-      final ios = _plugin
-          .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+      final ios = _ios;
       final a = await android?.requestNotificationsPermission();
       // الإذن الثاني يفتح شاشة «المنبّهات والتذكيرات» ليسمح بالتوقيت الدقيق
-      if (android != null && !(await canScheduleExact())) {
+      if (android != null && (a ?? true) && askExact && !(await canScheduleExact())) {
         await android.requestExactAlarmsPermission();
       }
       final i = await ios?.requestPermissions(alert: true, badge: true, sound: true);
@@ -177,38 +219,45 @@ class NotificationService extends GetxService {
     required List<ScheduledReminder> daily,
     required List<OneShotReminder> oneShots,
   }) async {
-    if (!_ready) return;
+    if (!await _ensureReady()) return;
     try {
       await _plugin.cancelAll();
       final mode = await canScheduleExact()
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle;
       for (final r in daily) {
-        await _plugin.zonedSchedule(
-          r.id,
-          r.title,
-          r.body,
-          _nextInstance(r.time),
-          _details,
-          androidScheduleMode: mode,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: DateTimeComponents.time,
-        );
+        try {
+          await _plugin.zonedSchedule(
+            r.id,
+            r.title,
+            r.body,
+            _nextInstance(r.time),
+            _details,
+            androidScheduleMode: mode,
+            uiLocalNotificationDateInterpretation:
+                UILocalNotificationDateInterpretation.absoluteTime,
+            matchDateTimeComponents: DateTimeComponents.time,
+          );
+        } catch (e) {
+          debugPrint('ZAD notifications: daily schedule failed (${r.id}) → $e');
+        }
       }
-      final now = DateTime.now();
       for (final o in oneShots) {
-        if (!o.when.isAfter(now)) continue;
-        await _plugin.zonedSchedule(
-          o.id,
-          o.title,
-          o.body,
-          tz.TZDateTime.from(o.when, tz.local),
-          _details,
-          androidScheduleMode: mode,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-        );
+        if (!o.when.isAfter(DateTime.now().add(const Duration(seconds: 1)))) continue;
+        try {
+          await _plugin.zonedSchedule(
+            o.id,
+            o.title,
+            o.body,
+            tz.TZDateTime.from(o.when, tz.local),
+            _details,
+            androidScheduleMode: mode,
+            uiLocalNotificationDateInterpretation:
+                UILocalNotificationDateInterpretation.absoluteTime,
+          );
+        } catch (e) {
+          debugPrint('ZAD notifications: oneShot schedule failed (${o.id}) → $e');
+        }
       }
     } catch (e) {
       debugPrint('ZAD notifications: schedule failed → $e');
@@ -216,25 +265,43 @@ class NotificationService extends GetxService {
   }
 
   /// إشعار فوري للتأكد أن التنبيهات تظهر على الجهاز
-  Future<void> showTestNow() async {
-    if (!_ready) return;
-    await _plugin.show(9001, 'زاد — اختبار', 'ظهر هذا التنبيه بنجاح. تذكيراتك ستصلك في أوقاتها بإذن الله.', _details);
+  Future<bool> showTestNow() async {
+    if (!await _ensureReady()) return false;
+    try {
+      await _plugin.show(
+        9001,
+        'زاد — اختبار',
+        'ظهر هذا التنبيه بنجاح. تذكيراتك ستصلك في أوقاتها بإذن الله.',
+        _details,
+      );
+      return true;
+    } catch (e) {
+      debugPrint('ZAD notifications: showTestNow failed → $e');
+      return false;
+    }
   }
 
   /// إشعار مجدول بعد [seconds] ثانية لاختبار الجدولة الحقيقية (حتى مع قفل الشاشة)
-  Future<void> scheduleTest(int seconds) async {
-    if (!_ready) return;
-    final mode = await canScheduleExact()
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle;
-    await _plugin.zonedSchedule(
-      9002,
-      'زاد — اختبار الجدولة',
-      'وصلك التنبيه المجدول في وقته.',
-      tz.TZDateTime.now(tz.local).add(Duration(seconds: seconds)),
-      _details,
-      androidScheduleMode: mode,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-    );
+  Future<bool> scheduleTest(int seconds) async {
+    if (!await _ensureReady()) return false;
+    try {
+      final mode = await canScheduleExact()
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle;
+      await _plugin.zonedSchedule(
+        9002,
+        'زاد — اختبار الجدولة',
+        'وصلك التنبيه المجدول في وقته.',
+        tz.TZDateTime.now(tz.local).add(Duration(seconds: seconds)),
+        _details,
+        androidScheduleMode: mode,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+      return true;
+    } catch (e) {
+      debugPrint('ZAD notifications: scheduleTest failed → $e');
+      return false;
+    }
   }
 }
