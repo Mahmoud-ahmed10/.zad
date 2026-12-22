@@ -3,24 +3,1206 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>زاد — رحلتك الروحية إلى رمضان</title>
+  <title>زاد — تحميل التطبيق للآيفون والأندرويد</title>
+  <meta name="description" content="حمّل تطبيق زاد للآيفون والأندرويد — رفيقك اليومي للمصحف الشريف، التفسير الميسر، الأذكار، التسبيح، التحديات، ومواقيت الصلاة." />
+  <meta name="theme-color" content="#062A22" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:title" content="زاد (Zad) — تحميل التطبيق للآيفون والأندرويد" />
+  <meta property="og:description" content="رفيقك اليومي للعبادات: المصحف الشريف، الأذكار، التسبيح، التحديات، ومواقيت الصلاة. متاح للآيفون عبر App Store وللأندرويد بصيغة APK." />
+  <meta property="og:image" content="./assets/zad-icon.png" />
+
+  <link rel="icon" type="image/png" href="./assets/zad-icon.png" />
+  <link rel="apple-touch-icon" href="./assets/zad-icon.png" />
+
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; background: #FBF7EC; color: #0A3D31; margin: 0; padding: 32px 16px; line-height: 1.8; }
-    .card { max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #E7DCC2; border-radius: 20px; padding: 28px; box-shadow: 0 8px 24px rgba(10,61,49,.08); }
-    h1 { color: #0F6B53; margin-top: 0; }
-    a { color: #0F6B53; font-weight: 700; text-decoration: none; }
-    .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
-    .btn { background: #0F6B53; color: #fff; padding: 10px 18px; border-radius: 12px; display: inline-block; }
+    /* Self-hosted Arabic & Latin fonts */
+    @font-face {
+      font-family: 'Tajawal';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('./assets/fonts/tajawal-400-arabic.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC;
+    }
+    @font-face {
+      font-family: 'Tajawal';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('./assets/fonts/tajawal-400-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Tajawal';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('./assets/fonts/tajawal-500-arabic.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC;
+    }
+    @font-face {
+      font-family: 'Tajawal';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('./assets/fonts/tajawal-500-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Tajawal';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./assets/fonts/tajawal-700-arabic.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC;
+    }
+    @font-face {
+      font-family: 'Tajawal';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./assets/fonts/tajawal-700-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Tajawal';
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url('./assets/fonts/tajawal-800-arabic.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC;
+    }
+    @font-face {
+      font-family: 'Tajawal';
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url('./assets/fonts/tajawal-800-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: 'Amiri';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./assets/fonts/amiri-700-arabic.woff2') format('woff2');
+      unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC;
+    }
+    @font-face {
+      font-family: 'Amiri';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('./assets/fonts/amiri-700-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+    }
+
+    :root {
+      --emerald-deep: #062A22;
+      --emerald-dark: #0A3D31;
+      --emerald-mid: #0F6B53;
+      --emerald-accent: #1E8A6C;
+      --cream-bg: #F7F9F7;
+      --cream-card: #E6EFEA;
+      --cream-soft: #EEF3F0;
+      --gold-primary: #C9A24B;
+      --gold-soft: #E6D3A3;
+      --ink-dark: #0A2E25;
+      --ink-muted: #3A594F;
+      --border-warm: #D5E2DB;
+      --white: #FFFFFF;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 14px 36px rgba(6, 42, 34, 0.08);
+      --shadow-phone: 0 28px 64px rgba(3, 20, 16, 0.48);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-color: var(--emerald-mid) var(--cream-bg);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background-color: var(--cream-bg);
+      color: var(--ink-dark);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background-color: var(--gold-soft);
+      color: var(--emerald-deep);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--gold-primary);
+      outline-offset: 3px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--cream-bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--emerald-mid);
+      border-radius: 999px;
+      border: 2px solid var(--cream-bg);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-inline: 20px;
+    }
+
+    /* Hero & Navigation */
+    .hero-wrap {
+      position: relative;
+      background: linear-gradient(155deg, var(--emerald-deep) 0%, var(--emerald-dark) 56%, var(--emerald-mid) 100%);
+      color: var(--cream-bg);
+      overflow: hidden;
+      padding-bottom: 64px;
+    }
+
+    .hero-pattern {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.07;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none'%3E%3Cpath d='M48 6L56.5 31.5L82 40L56.5 48.5L48 74L39.5 48.5L14 40L39.5 31.5L48 6Z' stroke='%23E6D3A3' stroke-width='1.2'/%3E%3Ccircle cx='48' cy='40' r='10' stroke='%23E6D3A3' stroke-width='1'/%3E%3C/svg%3E");
+      background-size: 96px 96px;
+    }
+
+    .top-nav {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 0 12px;
+      border-bottom: 1px solid rgba(230, 211, 163, 0.14);
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--cream-bg);
+    }
+
+    .brand-link img {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(230, 211, 163, 0.3);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--gold-soft);
+    }
+
+    .nav-links a {
+      padding: 6px 4px;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--white);
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 44px;
+      padding-top: 40px;
+    }
+
+    .hero-title {
+      font-family: 'Amiri', 'Tajawal', serif;
+      font-size: clamp(2.15rem, 4.2vw, 3.35rem);
+      line-height: 1.3;
+      margin: 0 0 16px;
+      color: var(--cream-bg);
+      font-weight: 700;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.04rem, 1.8vw, 1.2rem);
+      color: var(--cream-card);
+      margin: 0 0 22px;
+      max-width: 580px;
+    }
+
+    .device-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6, 42, 34, 0.55);
+      border: 1px solid rgba(230, 211, 163, 0.32);
+      color: var(--gold-soft);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .device-status svg {
+      flex-shrink: 0;
+      color: var(--gold-primary);
+    }
+
+    .cta-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 470px;
+    }
+
+    .cta-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      text-align: right;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .cta-btn:active {
+      transform: translateY(0);
+    }
+
+    .cta-ios {
+      background-color: var(--gold-soft);
+      color: var(--emerald-deep);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .cta-ios:hover {
+      background-color: #EFE0BA;
+    }
+
+    .cta-android {
+      background-color: var(--white);
+      color: var(--emerald-deep);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .cta-android:hover {
+      background-color: var(--cream-bg);
+    }
+
+    .cta-btn.is-recommended {
+      grid-column: 1 / -1;
+      background-color: var(--gold-primary);
+      color: var(--emerald-deep);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+      border-color: var(--gold-soft);
+    }
+
+    .cta-btn.is-recommended:hover {
+      background-color: #D5B15D;
+    }
+
+    .cta-label-wrap {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.3;
+    }
+
+    .cta-main-text {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .cta-sub-text {
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0.86;
+    }
+
+    .cta-secondary-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .cta-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(251, 247, 236, 0.1);
+      border: 1px solid rgba(230, 211, 163, 0.28);
+      color: var(--cream-bg);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .cta-copy:hover {
+      background: rgba(251, 247, 236, 0.18);
+    }
+
+    .copy-feedback {
+      font-size: 0.9rem;
+      color: var(--gold-soft);
+      font-weight: 600;
+      min-height: 1.4em;
+    }
+
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(230, 211, 163, 0.18);
+      font-size: 0.92rem;
+      color: var(--cream-card);
+    }
+
+    .hero-fact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hero-fact-item svg {
+      color: var(--gold-soft);
+      flex-shrink: 0;
+    }
+
+    /* Device Frame */
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: min(100%, 306px);
+      padding: 11px;
+      border-radius: 42px;
+      background: linear-gradient(160deg, #123D32, #051F19);
+      border: 1.5px solid rgba(230, 211, 163, 0.42);
+      box-shadow: var(--shadow-phone);
+    }
+
+    .phone-frame img {
+      width: 100%;
+      height: auto;
+      border-radius: 32px;
+      aspect-ratio: 640 / 1389;
+      object-fit: cover;
+      background-color: var(--emerald-deep);
+    }
+
+    /* Sections */
+    .section {
+      padding: 72px 0;
+    }
+
+    .section-soft {
+      background-color: var(--cream-soft);
+      border-top: 1px solid var(--border-warm);
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 36px;
+    }
+
+    .section-head h2 {
+      font-family: 'Amiri', 'Tajawal', serif;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      line-height: 1.35;
+      margin: 0 0 10px;
+      color: var(--emerald-dark);
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 1.04rem;
+    }
+
+    /* Interactive Gallery */
+    .gallery-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .gallery-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gallery-tab {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      text-align: right;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: var(--white);
+      border: 1.5px solid var(--border-warm);
+      color: var(--ink-dark);
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gallery-tab:hover {
+      border-color: var(--emerald-mid);
+    }
+
+    .gallery-tab[aria-selected="true"] {
+      background: var(--emerald-dark);
+      border-color: var(--emerald-dark);
+      color: var(--cream-bg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .gallery-tab-title {
+      display: block;
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .gallery-tab-desc {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .gallery-tab[aria-selected="true"] .gallery-tab-desc {
+      color: var(--cream-card);
+    }
+
+    .gallery-tab svg {
+      flex-shrink: 0;
+      margin-top: 4px;
+      opacity: 0.55;
+    }
+
+    .gallery-tab[aria-selected="true"] svg {
+      opacity: 1;
+      color: var(--gold-soft);
+    }
+
+    .gallery-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gallery-stage .phone-frame {
+      box-shadow: 0 22px 48px rgba(6, 42, 34, 0.22);
+    }
+
+    .gallery-caption {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--emerald-dark);
+      text-align: center;
+      margin: 0;
+    }
+
+    /* Editorial Feature Showcase (no identical 3-card grid) */
+    .editorial-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .feature-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border-warm);
+    }
+
+    .feature-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background-color: var(--emerald-dark);
+      color: var(--gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-row h3 {
+      margin: 0 0 4px;
+      font-size: 1.12rem;
+      color: var(--emerald-dark);
+    }
+
+    .feature-row p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.98rem;
+    }
+
+    .spotlight-panel {
+      background: linear-gradient(160deg, var(--emerald-deep), var(--emerald-dark));
+      color: var(--cream-bg);
+      padding: 32px 28px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .spotlight-panel h3 {
+      font-family: 'Amiri', 'Tajawal', serif;
+      font-size: 1.55rem;
+      margin: 0 0 12px;
+      color: var(--gold-soft);
+    }
+
+    .spotlight-panel p {
+      margin: 0 0 22px;
+      color: var(--cream-card);
+      font-size: 1rem;
+    }
+
+    .spotlight-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(230, 211, 163, 0.22);
+    }
+
+    .metric-val {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .metric-lbl {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--gold-soft);
+    }
+
+    /* Android APK Install Steps */
+    .steps-list {
+      margin: 28px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .step-item {
+      padding: 24px 22px;
+      border-radius: var(--radius-md);
+      background-color: var(--white);
+      border: 1px solid var(--border-warm);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--emerald-dark);
+      color: var(--gold-soft);
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .step-item h3 {
+      margin: 0 0 6px;
+      font-size: 1.04rem;
+      color: var(--emerald-dark);
+    }
+
+    .step-item p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+    }
+
+    .guide-footer {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-warm);
+    }
+
+    .btn-apk-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--emerald-dark);
+      color: var(--cream-bg);
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-apk-inline:hover {
+      background-color: var(--emerald-mid);
+    }
+
+    /* Footer */
+    .site-footer {
+      background-color: var(--emerald-deep);
+      color: var(--cream-card);
+      padding: 32px 0;
+      font-size: 0.95rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      color: var(--gold-soft);
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--white);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .gallery-layout,
+      .editorial-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual {
+        order: 2;
+      }
+
+      .gallery-stage {
+        order: -1;
+      }
+
+      .steps-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .nav-links {
+        display: none;
+      }
+
+      .cta-pair {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 52px 0;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>تطبيق زاد (Zad)</h1>
-    <p>رفيقك اليومي للعبادات: المصحف الشريف، التفسير، الأذكار، الأدعية، التسبيح، التحديات، ومواقيت الصلاة.</p>
-    <div class="links">
-      <a class="btn" href="./privacy.html">سياسة الخصوصية</a>
-      <a class="btn" href="./support.html">الدعم الفني</a>
+  <header class="hero-wrap">
+    <div class="hero-pattern" aria-hidden="true"></div>
+    <div class="container">
+      <nav class="top-nav" aria-label="التنقل الرئيسي">
+        <a class="brand-link" href="#top">
+          <img src="./assets/zad-icon.png" alt="شعار تطبيق زاد" width="42" height="42" />
+          <span>زاد • Zad</span>
+        </a>
+        <div class="nav-links">
+          <a href="#screenshots">لقطات التطبيق</a>
+          <a href="#features">المميزات</a>
+          <a href="#android-guide">تثبيت الأندرويد</a>
+        </div>
+      </nav>
+
+      <div class="hero-grid" id="top">
+        <div>
+          <h1 class="hero-title">زاد — رحلتك الروحية إلى رمضان</h1>
+          <p class="hero-subtitle">
+            رفيقك اليومي للعبادات في تصميم هادئ ومريح للعين: المصحف الشريف، التفسير الميسر، الأذكار، التسبيح، التحديات الجماعية، ومواقيت الصلاة الدقيقة.
+          </p>
+
+          <div class="device-status" id="device-status" aria-live="polite">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="2" width="10" height="20" rx="2.5"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            <span id="device-status-text">متاح للآيفون والأندرويد — اختر منصتك للتحميل المباشر</span>
+          </div>
+
+          <div class="cta-group">
+            <div class="cta-pair" id="cta-pair">
+              <a
+                id="btn-ios"
+                class="cta-btn cta-ios cta-primary"
+                href="https://apps.apple.com/us/app/zad-%D8%B2%D8%A7%D8%AF/id6848371574"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.87 1.48-.62.72-1.17 1.89-1.02 3.01 1.1.08 2.21-.56 2.88-1.36z"/>
+                </svg>
+                <span class="cta-label-wrap">
+                  <span class="cta-main-text">حمّل للآيفون</span>
+                  <span class="cta-sub-text">App Store — iOS</span>
+                </span>
+              </a>
+
+              <a
+                id="btn-android"
+                class="cta-btn cta-android"
+                href="./downloads/zad.apk"
+                download="zad.apk"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 00-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 001 18h22a10.78 10.78 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/>
+                </svg>
+                <span class="cta-label-wrap">
+                  <span class="cta-main-text">حمّل للأندرويد</span>
+                  <span class="cta-sub-text">ملف APK مباشر • 31 MB</span>
+                </span>
+              </a>
+            </div>
+
+            <div class="cta-secondary-row">
+              <button type="button" class="cta-copy" id="copy-link-btn">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>مشاركة أو نسخ رابط الصفحة</span>
+              </button>
+              <span class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="hero-facts">
+            <span class="hero-fact-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              مجاني بالكامل وبدون إعلانات
+            </span>
+            <span class="hero-fact-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              يعمل دون اتصال للمصحف والأذكار
+            </span>
+            <span class="hero-fact-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              الإصدار 1.0.0
+            </span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="phone-frame">
+            <img
+              src="./assets/screen-home.png"
+              alt="الشاشة الرئيسية لتطبيق زاد تعرض مواقيت الصلاة والورد اليومي"
+              width="640"
+              height="1389"
+            />
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+  </header>
+
+  <main>
+    <section class="section" id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <h2>لقطات حقيقية من داخل التطبيق</h2>
+          <p>تصفح أهم شاشات تطبيق زاد كما تبدو على الهاتف: متابعة الورد اليومي، تلاوة المصحف، ومواقيت الصلاة.</p>
+        </div>
+
+        <div class="gallery-layout">
+          <div class="gallery-stage">
+            <div class="phone-frame">
+              <img
+                id="gallery-img"
+                src="./assets/screen-surah.png"
+                alt="شاشة قراءة السورة بخط واضح مريح للعين مع التفسير الميسر"
+                width="640"
+                height="1389"
+              />
+            </div>
+            <p class="gallery-caption" id="gallery-caption">قراءة السورة — خط عثماني واضح مع التفسير الميسر</p>
+          </div>
+
+          <div class="gallery-controls" role="tablist" aria-label="شاشات التطبيق">
+            <button
+              type="button"
+              class="gallery-tab"
+              role="tab"
+              aria-selected="false"
+              data-src="./assets/screen-home.png"
+              data-alt="الشاشة الرئيسية لتطبيق زاد مع العد التنازلي للصلاة القادمة والعبادات اليومية"
+              data-caption="الشاشة الرئيسية — ملخص العبادات وموعد الصلاة القادمة"
+            >
+              <span>
+                <span class="gallery-tab-title">الشاشة الرئيسية</span>
+                <span class="gallery-tab-desc">عرض الصلاة القادمة، التذكير بالورد اليومي، وسلاسل الاستمرارية في مكان واحد.</span>
+              </span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="gallery-tab"
+              role="tab"
+              aria-selected="false"
+              data-src="./assets/screen-mushaf.png"
+              data-alt="فهرس سور القرآن الكريم ومتابعة الختمة في تطبيق زاد"
+              data-caption="المصحف الشريف — فهرس السور ومتابعة الختمة"
+            >
+              <span>
+                <span class="gallery-tab-title">المصحف الشريف</span>
+                <span class="gallery-tab-desc">وصول سريع للسور والأجزاء مع حفظ آخر موضع قراءة ومتابعة تقدم الختمة.</span>
+              </span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="gallery-tab"
+              role="tab"
+              aria-selected="true"
+              data-src="./assets/screen-surah.png"
+              data-alt="شاشة قراءة السورة بخط واضح مريح للعين مع التفسير الميسر"
+              data-caption="قراءة السورة — خط عثماني واضح مع التفسير الميسر"
+            >
+              <span>
+                <span class="gallery-tab-title">تلاوة مريحة مع التفسير</span>
+                <span class="gallery-tab-desc">خط واضح ومريح للعين، وضع ليلي، وإمكانية استعراض التفسير الميسر لكل آية.</span>
+              </span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="gallery-tab"
+              role="tab"
+              aria-selected="false"
+              data-src="./assets/screen-prayer.png"
+              data-alt="شاشة مواقيت الصلاة واتجاه القبلة في تطبيق زاد"
+              data-caption="مواقيت الصلاة — توقيت دقيق واتجاه القبلة"
+            >
+              <span>
+                <span class="gallery-tab-title">مواقيت الصلاة والقبلة</span>
+                <span class="gallery-tab-desc">أوقات الصلوات الخمس حسب موقعك مع بوصلة تحديد القبلة وتنبيهات الأذان.</span>
+              </span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>كل عباداتك اليومية في تطبيق واحد</h2>
+          <p>صُمّم زاد ليكون بسيطاً وخفيفاً بعيداً عن التشتيت، مع حفظ تقدمك محلياً على جهازك.</p>
+        </div>
+
+        <div class="editorial-grid">
+          <ul class="feature-list">
+            <li class="feature-row">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              </div>
+              <div>
+                <h3>القرآن الكريم والتفسير والأدعية</h3>
+                <p>اقرأ وردك اليومي بسهولة مع تتبع تلقائي للصفحات والأجزاء وقسم مرتب لأذكار الصباح والمساء والأدعية.</p>
+              </div>
+            </li>
+
+            <li class="feature-row">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15.5 14"></polyline>
+                </svg>
+              </div>
+              <div>
+                <h3>مواقيت الصلاة والقبلة والسبحة</h3>
+                <p>تحديد دقيق لمواقيت الصلاة في مدينتك، بوصلة القبلة، ومسبحة إلكترونية تحفظ عداد تسبيحك اليومي.</p>
+              </div>
+            </li>
+
+            <li class="feature-row">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <div>
+                <h3>الرفقاء والتحديات الرمضانية</h3>
+                <p>أنشئ حلقة صغيرة مع عائلتك أو أصدقائك لمتابعة ختمة القرآن والتحديات اليومية ومشاركة التشجيع.</p>
+              </div>
+            </li>
+          </ul>
+
+          <aside class="spotlight-panel">
+            <h3>جاهز على الآيفون والأندرويد</h3>
+            <p>
+              سواء كنت تستخدم iPhone أو هاتف Android، يمكنك تحميل نفس الإصدار مباشرة ومشاركة هذه الصفحة مع عائلتك وأصدقائك عبر رابط واحد فقط.
+            </p>
+            <div class="spotlight-metrics">
+              <div>
+                <span class="metric-val">iOS</span>
+                <span class="metric-lbl">متجر App Store الرسمي</span>
+              </div>
+              <div>
+                <span class="metric-val">31 MB</span>
+                <span class="metric-lbl">حزمة Android APK مباشرة</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="android-guide">
+      <div class="container">
+        <div class="section-head">
+          <h2>طريقة تثبيت نسخة الأندرويد (APK)</h2>
+          <p>التطبيق متاح للأندرويد كملف تثبيت مباشر وآمن. اتبع هذه الخطوات الثلاث البسيطة بعد التنزيل:</p>
+        </div>
+
+        <ol class="steps-list">
+          <li class="step-item">
+            <span class="step-num">1</span>
+            <h3>تنزيل الملف</h3>
+            <p>اضغط على زر «حمّل للأندرويد» وانتظر اكتمال تنزيل ملف <code>zad.apk</code> على هاتفك.</p>
+          </li>
+          <li class="step-item">
+            <span class="step-num">2</span>
+            <h3>فتح ملف التثبيت</h3>
+            <p>افتح الملف من إشعار المتصفح أو من تطبيق «التنزيلات» (Downloads) في هاتفك.</p>
+          </li>
+          <li class="step-item">
+            <span class="step-num">3</span>
+            <h3>السماح والتثبيت</h3>
+            <p>عند ظهور التنبيه، فعّل «السماح من هذا المصدر» ثم اضغط «تثبيت» ليبدأ زاد بالعمل.</p>
+          </li>
+        </ol>
+
+        <div class="guide-footer">
+          <span>حجم الملف: 31 ميجابايت • الإصدار 1.0.0 • Android 7.0 فأحدث</span>
+          <a class="btn-apk-inline" href="./downloads/zad.apk" download="zad.apk">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>تحميل zad.apk الآن</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>تطبيق زاد (Zad) — رفيقك اليومي للعبادات</span>
+      <div class="footer-links">
+        <a href="./privacy.html">سياسة الخصوصية</a>
+        <a href="./support.html">الدعم الفني</a>
+        <a href="https://github.com/Mahmoud-ahmed10/.zad" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Smart OS highlighting without hiding either platform
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+
+      var statusText = document.getElementById('device-status-text');
+      var ctaPair = document.getElementById('cta-pair');
+      var btnIOS = document.getElementById('btn-ios');
+      var btnAndroid = document.getElementById('btn-android');
+
+      if (isIOS && btnIOS && btnAndroid && ctaPair) {
+        statusText.textContent = 'تم التعرف على جهاز iPhone / iPad — جاهز للتحميل من App Store';
+        btnIOS.classList.add('is-recommended');
+        ctaPair.prepend(btnIOS);
+      } else if (isAndroid && btnAndroid && btnIOS && ctaPair) {
+        statusText.textContent = 'تم التعرف على جهاز Android — جاهز لتحميل ملف التثبيت APK';
+        btnAndroid.classList.add('is-recommended');
+        ctaPair.prepend(btnAndroid);
+      }
+
+      // Copy / Share link action
+      var copyBtn = document.getElementById('copy-link-btn');
+      var copyFeedback = document.getElementById('copy-feedback');
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var pageUrl = window.location.href.split('#')[0];
+          if (navigator.share) {
+            navigator.share({
+              title: 'تطبيق زاد (Zad)',
+              text: 'حمّل تطبيق زاد للآيفون والأندرويد:',
+              url: pageUrl
+            }).catch(function () {});
+            return;
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(pageUrl).then(function () {
+              copyFeedback.textContent = 'تم نسخ الرابط بنجاح';
+              setTimeout(function () { copyFeedback.textContent = ''; }, 3000);
+            }).catch(function () {
+              copyFeedback.textContent = pageUrl;
+            });
+          } else {
+            copyFeedback.textContent = pageUrl;
+          }
+        });
+      }
+
+      // Interactive screenshot gallery
+      var tabs = document.querySelectorAll('.gallery-tab');
+      var galleryImg = document.getElementById('gallery-img');
+      var galleryCaption = document.getElementById('gallery-caption');
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+          tab.setAttribute('aria-selected', 'true');
+          if (galleryImg) {
+            galleryImg.src = tab.getAttribute('data-src');
+            galleryImg.alt = tab.getAttribute('data-alt') || '';
+          }
+          if (galleryCaption) {
+            galleryCaption.textContent = tab.getAttribute('data-caption') || '';
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
